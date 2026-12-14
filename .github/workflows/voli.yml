@@ -1,0 +1,60 @@
+name: Aggiorna voli
+
+on:
+  schedule:
+    - cron: '17 * * * *' # ogni ora, al minuto 17
+  push:
+    paths: ['.github/workflows/voli.yml'] # parte subito quando questo file viene salvato
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: Solo prova, un weekend e nessuna pubblicazione
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voli
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Europe/Rome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # I prezzi del giro precedente servono per capire cosa è nuovo o sceso.
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: prezzi-${{ github.run_id }}
+          restore-keys: prezzi-
+
+      - name: Prova breve
+        if: ${{ inputs.prova }}
+        run: node bot.js --weekend 1
+
+      - name: Cerca i voli
+        if: ${{ !inputs.prova }}
+        run: if [ -f data/voli.json ]; then node bot.js --a-turno; else node bot.js; fi # il primo giro guarda tutti i weekend
+
+      # Se Ryanair rifiuta le richieste il bot si ferma: qui il giro risulta fallito e il sito resta com'è.
+      - name: Controlla l'esito
+        run: |
+          node -e "const d = require('./data/voli.json'); console.log(d.offerte.length + ' offerte, ' + d.ricerche + '/' + d.ricercheTotali + ' ricerche, ' + d.errori.length + ' errori'); if (d.bloccato || d.ricerche < d.ricercheTotali / 2) process.exit(1)"
+
+      - name: Pubblica su Firebase
+        if: ${{ !inputs.prova }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: altrove-weekend
+          channelId: live
