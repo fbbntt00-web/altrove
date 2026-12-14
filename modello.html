@@ -58,7 +58,7 @@ section.wrap { padding-top:clamp(72px,10vw,120px); }
 .altre { display:block; margin:28px auto 0; }
 .mese { display:grid; grid-template-columns:92px 1fr; gap:4px 12px; align-items:center; width:100%; text-align:left; padding:9px 0; font-size:15px; min-height:44px; } .mese > span:last-child { grid-column:2; font-size:14px; color:var(--ink2); } .mese b { font-weight:600; } .asta { height:14px; border-radius:5px; background:var(--soft); overflow:hidden; } .asta i { display:block; height:100%; background:var(--dot); border-radius:0 4px 4px 0; } .mese:hover .asta i { background:var(--blue); } #mesi { margin-top:14px; }
 html:has(dialog[open]) { overflow:hidden; }
-@media (min-width:821px) { .calore { grid-auto-flow:column; grid-template-columns:auto; grid-template-rows:auto repeat(6,42px); grid-auto-columns:minmax(0,1fr); } .calore > span.w { white-space:normal; text-align:center; padding:0 2px 4px; align-self:end; } .calore > span:not(.w):not(.cella) br { display:none; } .calore > span:not(.w):not(.cella) { text-align:left; white-space:nowrap; padding-right:10px; } }
+@media (min-width:821px) { .box .calore { grid-auto-flow:column; grid-template-columns:auto; grid-template-rows:auto repeat(6,42px); grid-auto-columns:minmax(0,1fr); } .box .calore > span.w { white-space:normal; text-align:center; padding:0 2px 4px; align-self:end; } .box .calore > span:not(.w):not(.cella) br { display:none; } .box .calore > span:not(.w):not(.cella) { text-align:left; white-space:nowrap; padding-right:10px; } }
 
 /* Barra filtri */
 .barra { position:sticky; top:0; z-index:20; padding-top:env(safe-area-inset-top); background:color-mix(in srgb,var(--page) 86%,transparent); backdrop-filter:blur(20px) saturate(1.6); }
@@ -339,11 +339,11 @@ function disegnaScatter() {
 }
 function disegnaGriglie() {
   const l = D.offerte.filter((o) => !F.da || o.da === F.da);
-  let h = '<span></span>' + Object.values(COMBO).map((c) => `<span>${c.replace(' ', '<br>')}</span>`).join('');
+  let h = '<span></span>' + Object.values(COMBO).map((c) => `<span>${c.replace(' ', ' <br>')}</span>`).join('');
   for (const w of D.weekend) { h += `<span class="w">${nomeW(w)}</span>`; for (const c of Object.keys(COMBO)) { const o = l.filter((x) => x.weekend === w && x.combinazione === c).sort(economico)[0]; const k = !o ? 0 : o.totale < 30.5 ? 3 : o.totale < 32.5 ? 2 : 1; h += o ? `<button class="cella" data-apri="${o.id}" data-tip="${esc(tipVolo(o))}" style="background:var(--h${k});color:${k === 3 ? '#fff' : '#0b0b0b'}">${Math.ceil(o.totale)}</button>` : '<span class="cella" title="Niente entro il budget">–</span>'; } }
   $('calore').innerHTML = h; $('calore').style.setProperty('--n', D.weekend.length);
   const mm = MESI.map((m) => { const x = l.filter((o) => o.weekend.startsWith(m)); return { m, n: x.length, min: Math.min(...x.map((o) => o.totale)) }; }), top = Math.max(1, ...mm.map((x) => x.n));
-  $('mesi').innerHTML = mm.map((x) => `<button class="mese" data-vai="${x.m}"><b>${nomeM(x.m)}</b><span class="asta"><i style="width:${x.n / top * 100}%"></i></span><span>${x.n ? `${x.n} voli, da ${eur(x.min)}` : 'niente entro 40 €'}</span></button>`).join('');
+  $('mesi').innerHTML = mm.map((x) => `<button class="mese" data-vai="${x.m}"><b>${nomeM(x.m)}</b><span class="asta"><i style="width:${x.n / top * 100}%"></i></span><span>${x.n ? `${x.n} ${x.n === 1 ? 'volo' : 'voli'}, da ${eur(x.min)}` : 'niente entro 40 €'}</span></button>`).join('');
   const v = D.offerte.filter(nelPeriodo), b = v.filter((o) => o.da === 'BGY'), m = v.filter((o) => o.da === 'MXP');
   const min = (x) => x.length ? `da ${eur(Math.min(...x.map((o) => o.totale)))}, ${gruppi(x).size} città` : 'nessuna offerta';
   $('split').innerHTML = `<div class="parti">${[b, m].filter((x) => x.length).map((x) => `<div style="flex:${x.length};${x === m ? 'background:#6a4ce2' : ''}">${x.length}</div>`).join('')}</div><div class="leg"><span>Bergamo, ${min(b)}</span><span>Malpensa, ${min(m)}</span></div><p style="margin-top:22px;font-size:15px;color:var(--ink2)">Linate non c'è: il bot controlla solo Ryanair. Se trovi un volo da lì, aggiungilo qui sotto.</p>`;
