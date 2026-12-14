@@ -1,0 +1,21 @@
+name: Prova Ryanair
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/prova.yml']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Rome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node bot.js --weekend 1
+      - run: |
+          node -e "const d = require('./data/voli.json'); console.log('::notice::' + d.offerte.length + ' offerte, ' + d.ricerche + ' su ' + d.ricercheTotali + ' ricerche, bloccato ' + d.bloccato + ', errori ' + d.errori.length + ' ' + (d.errori[0] ? d.errori[0].motivo : '')); if (d.bloccato || d.ricerche < d.ricercheTotali / 2) process.exit(1)"
