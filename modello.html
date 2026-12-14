@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#1d1a48">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Altrove">
+<title>Altrove, weekend entro 40 €</title><meta name="claude:search" content="Dashboard dei voli weekend da Milano, andata e ritorno entro 40 euro. Si apre con una scena 3D di un aereo al tramonto, poi mostra mappa delle rotte, mete come finestrini, grafici dei prezzi e carta d'imbarco. Si filtra per weekend e aeroporto. Flight deals, cerca voli economici.">
+<style>
+:root { color-scheme: only light; --page:#f5f5f7; --surface:#fff; --ink:#1d1d1f; --ink2:#66666b; --line:#dedee3; --blue:#0068d6; --dot:#257de0; --soft:#ebebef; --h1:#cce3fd; --h2:#84b9f3; --h3:#1b64be; }
+* { box-sizing:border-box; margin:0; }
+html { scroll-behavior:smooth; scroll-padding-top:84px; }
+body { background:var(--page); color:var(--ink); font:17px/1.45 -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+h1,h2,h3,.big { font-family:-apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; font-weight:600; letter-spacing:-.025em; line-height:1.06; text-wrap:balance; }
+h2 { font-size:clamp(34px,5vw,56px); }
+button,input,select { font:inherit; color:inherit; } button { cursor:pointer; border:0; background:none; }
+:focus-visible { outline:3px solid #4aa3ff; outline-offset:3px; }
+.wrap { width:min(1120px,100% - 40px); margin-inline:auto; }
+section.wrap { padding-top:clamp(72px,10vw,120px); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.lead { color:var(--ink2); font-size:clamp(17px,2vw,21px); max-width:38em; margin-top:12px; }
+
+/* Apertura: cielo 3D, testo, aereo davanti */
+.hero { position:relative; height:100svh; min-height:640px; overflow:hidden; color:#fff; isolation:isolate; background:linear-gradient(#0b0f30,#452b6b 34%,#bd4d6b 49%,#ff8f57 57%,#8d5f8a 62%,#5b4474); }
+.hero canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } #glCielo { z-index:0; } #glAereo { z-index:3; } .senza3d canvas { display:none; }
+.hero::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(transparent 60%,#1b0f2fc7 100%),radial-gradient(ellipse at 8% 72%,#2a123c8c,transparent 48%); }
+.velo { position:absolute; inset:0; z-index:6; background:#f2c3b2; pointer-events:none; opacity:0; animation:velo .7s ease-out both paused; } .via .velo,.senza3d .velo { animation-play-state:running; }
+.tuffo { position:absolute; inset:0; z-index:5; background:var(--page); pointer-events:none; opacity:var(--tuffo,0); }
+.saluto { position:absolute; z-index:2; top:clamp(34px,6vh,60px); inset-inline:0; text-align:center; font-size:clamp(17px,1.7vw,22px); font-weight:500; padding-inline:20px; }
+.parola { position:absolute; z-index:2; top:clamp(64px,10.5vh,104px); inset-inline:0; display:flex; justify-content:center; font-size:min(25.5vw,44vh); letter-spacing:-.055em; line-height:1; font-weight:700; translate:0 calc(var(--giu,0)*18vh); }
+.parola span { display:inline-block; } .intro .parola span { will-change:transform,opacity,filter; }
+.fondo { position:absolute; z-index:4; inset:auto 0 calc(24px + env(safe-area-inset-bottom)); } .fondo .su { margin-bottom:26px; text-shadow:0 1px 18px #2a123c99; } .fondo .btn { text-shadow:none; }
+.prezzo { font-size:clamp(30px,3.3vw,46px); } .prezzo span { white-space:nowrap; }
+.hero .lead { color:#fff; font-size:clamp(16px,1.5vw,19px); margin-top:8px; }
+.azioni { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+.btn { border-radius:99px; padding:13px 24px; font-weight:500; background:#fff; color:#1d1d1f; transition:transform .2s; display:inline-block; text-decoration:none; }
+.btn:hover { transform:scale(1.04); } .btn:active { transform:scale(.97); }
+.btn.vetro { background:#2a1a45a6; color:#fff; } .btn.blu { background:#0068d6; color:#fff; }
+.scelte { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.scelta { text-align:left; color:#fff; background:#1d1236a6; backdrop-filter:blur(22px) saturate(1.5); border-radius:20px; padding:14px 20px; transition:transform .3s,background .3s; display:grid; grid-template-columns:1fr auto; gap:0 12px; align-items:baseline; }
+.scelta:hover { transform:translateY(-5px); background:#1d1236d9; }
+.scelta small,.scelta em { font-size:14px; font-style:normal; opacity:.92; } .scelta small { grid-column:1/-1; } .scelta b,.scelta .big { font-size:21px; font-weight:600; letter-spacing:-.02em; } .scelta em { grid-column:1/-1; }
+.intro .saluto,.intro .su,.intro .scelta,.intro .parola span { animation-play-state:paused; animation-fill-mode:both; } .intro.via .saluto,.intro.via .su,.intro.via .scelta,.intro.via .parola span { animation-play-state:running; }
+.intro .parola span { animation-name:lettera; animation-duration:1s; animation-delay:calc(.22s + var(--i)*.045s); animation-timing-function:cubic-bezier(.16,1,.3,1); }
+.intro .saluto { animation-name:sali; animation-duration:.7s; animation-delay:.75s; animation-timing-function:cubic-bezier(.16,1,.3,1); }
+.intro .su { animation-name:sali; animation-duration:.8s; animation-delay:1.05s; animation-timing-function:cubic-bezier(.16,1,.3,1); }
+.intro .scelta { animation-name:sali; animation-duration:.7s; animation-delay:calc(1.2s + var(--i)*.06s); animation-timing-function:cubic-bezier(.16,1,.3,1); }
+@keyframes velo { from { opacity:1; } to { opacity:0; } }
+@keyframes lettera { from { opacity:0; transform:translateY(.22em) scale(1.35); filter:blur(10px); } 45% { opacity:1; filter:blur(0); } to { opacity:1; transform:none; filter:blur(0); } }
+@keyframes sali { from { opacity:0; transform:translateY(34px); } }
+
+.fresco { font-size:14px; margin-top:4px; opacity:.92; }
+.ryan { opacity:0; background:#f7cb1d; color:#06307f; font-weight:700; letter-spacing:-.01em; border-radius:10px; padding:9px 16px; min-height:40px; margin-bottom:16px; rotate:-3deg; box-shadow:0 6px 20px #0003; transform-origin:0 100%; } .ryan:hover { rotate:0deg; }
+.via .ryan { animation:timbro .55s 2.5s cubic-bezier(.2,1.5,.4,1) both; } @keyframes timbro { from { opacity:0; transform:scale(1.9); } to { opacity:1; transform:none; } }
+.sberla { position:absolute; inset:0; z-index:5; background:linear-gradient(100deg,#06307f 0 93%,#f7cb1d 93%); width:112%; left:-6%; transform:translateX(-110%); visibility:hidden; display:flex; align-items:center; pointer-events:none; } .sberla p { color:#f7cb1d; font-size:min(19vw,27vh); font-weight:700; letter-spacing:-.05em; line-height:.9; padding-left:calc(6% + max(20px,50vw - 560px)); }
+.colpo .sberla { visibility:visible; animation:sberla 2.25s both; } .colpo #glAereo { z-index:7; } @keyframes sberla { 0% { transform:translateX(-110%); animation-timing-function:cubic-bezier(.16,1,.3,1); } 26%,74% { transform:none; animation-timing-function:cubic-bezier(.7,0,.84,0); } 100% { transform:translateX(112%); } }
+.chip small { opacity:.65; font-size:13px; } .chip.fine { background:transparent; box-shadow:inset 0 0 0 1.5px var(--line); } .chip.fine[aria-pressed=true] { background:var(--blue); color:#fff; box-shadow:none; }
+.altre { display:block; margin:28px auto 0; }
+.mese { display:grid; grid-template-columns:92px 1fr; gap:4px 12px; align-items:center; width:100%; text-align:left; padding:9px 0; font-size:15px; min-height:44px; } .mese > span:last-child { grid-column:2; font-size:14px; color:var(--ink2); } .mese b { font-weight:600; } .asta { height:14px; border-radius:5px; background:var(--soft); overflow:hidden; } .asta i { display:block; height:100%; background:var(--dot); border-radius:0 4px 4px 0; } .mese:hover .asta i { background:var(--blue); } #mesi { margin-top:14px; }
+html:has(dialog[open]) { overflow:hidden; }
+@media (min-width:821px) { .calore { grid-auto-flow:column; grid-template-columns:auto; grid-template-rows:auto repeat(6,42px); grid-auto-columns:minmax(0,1fr); } .calore > span.w { white-space:normal; text-align:center; padding:0 2px 4px; align-self:end; } .calore > span:not(.w):not(.cella) br { display:none; } .calore > span:not(.w):not(.cella) { text-align:left; white-space:nowrap; padding-right:10px; } }
+
+/* Barra filtri */
+.barra { position:sticky; top:0; z-index:20; padding-top:env(safe-area-inset-top); background:color-mix(in srgb,var(--page) 86%,transparent); backdrop-filter:blur(20px) saturate(1.6); }
+.barra .wrap { display:flex; gap:14px; align-items:center; padding-block:12px; }
+.chips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; flex:1; padding:3px; min-width:0; }
+.chip { flex:none; border-radius:99px; padding:8px 15px; font-size:15px; min-height:40px; background:var(--soft); transition:background .25s,color .25s; } .chip[aria-pressed=true] { background:var(--ink); color:var(--page); }
+.seg { display:flex; flex:none; background:var(--soft); border-radius:99px; padding:3px; } .seg button { border-radius:99px; padding:6px 14px; font-size:15px; min-height:36px; } .seg [aria-pressed=true] { background:var(--surface); box-shadow:0 1px 5px #0003; font-weight:600; }
+.avviso { background:var(--surface); border-radius:18px; padding:16px 20px; margin-top:20px; font-size:15px; }
+
+/* Mappa */
+.mappa { margin-top:36px; border-radius:30px; background:linear-gradient(155deg,#0b1030,#1b2152 60%,#3a2a60); color:#fff; display:grid; grid-template-columns:minmax(0,1fr) 300px; overflow:hidden; }
+.tela { position:relative; } .tela canvas,.tela svg { position:absolute; inset:0; width:100%; height:100%; }
+.tela canvas { mask:linear-gradient(90deg,transparent,#000 8%,#000 88%,transparent); } .tela svg { overflow:hidden; } .rotta { fill:none; stroke:#b9c6ff; opacity:.28; } .rotta.on { stroke:#ffc58a; opacity:1; stroke-dasharray:1; animation:traccia .9s ease-out; }
+@keyframes traccia { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+.punto { cursor:pointer; } .punto text { fill:#fff; paint-order:stroke; stroke:#12173c; stroke-linejoin:round; } .punto .c { fill:#fff; } .punto.on .c { fill:#ffc58a; }
+.info { padding:30px 28px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; background:#ffffff0f; min-height:300px; }
+.info .big { font-size:54px; } .info h3 { font-size:30px; } .info p { font-size:15px; color:#dfe2f5; } .info .btn { margin-top:16px; text-align:center; }
+
+/* Mete */
+.testa { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:20px; }
+.griglia { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:36px; }
+.meta { padding:0; text-align:left; border-radius:30px; background:var(--surface); display:flex; flex-direction:column; transition:box-shadow .4s; overflow:hidden; }
+.meta:hover { box-shadow:0 20px 50px #00000024; }
+.vano { display:grid; place-items:center; width:100%; padding:30px 0 22px; background:linear-gradient(100deg,var(--soft),var(--surface) 30%,var(--surface) 70%,var(--soft)); }
+.oblo { position:relative; width:148px; aspect-ratio:.74; border-radius:50%/37%; overflow:hidden; box-shadow:0 0 0 8px var(--surface),0 0 0 9px var(--line),0 6px 22px 8px #0000001f; isolation:isolate; }
+.oblo::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 5px 14px #0009,inset 0 0 0 1px #0004; z-index:5; }
+.astro { position:absolute; width:120%; aspect-ratio:1; left:20%; bottom:-34%; border-radius:50%; background:radial-gradient(circle,var(--sole) 0 9%,transparent 62%); opacity:.9; }
+.nubi { position:absolute; left:-60%; width:260%; height:44%; bottom:-8%; filter:blur(5px); background:radial-gradient(ellipse at 12% 70%,#fff 0 9%,transparent 20%),radial-gradient(ellipse at 27% 88%,#fff 0 12%,transparent 25%),radial-gradient(ellipse at 45% 72%,#fff 0 8%,transparent 19%),radial-gradient(ellipse at 62% 86%,#fff 0 13%,transparent 26%),radial-gradient(ellipse at 80% 74%,#fff 0 9%,transparent 20%); opacity:.42; transition:transform 5s cubic-bezier(.2,.7,.2,1); }
+.meta:hover .nubi { transform:translateX(-18%); } .oblo svg { position:absolute; inset:auto 0 0; width:100%; z-index:2; }
+.tendina { position:absolute; inset:0; z-index:3; background:linear-gradient(#f3f2f0,#dddbd8); transform:translateY(-84%); transition:transform .8s cubic-bezier(.3,1.2,.4,1); border-bottom:3px solid #bbb8b4; } .tendina::after { content:""; position:absolute; left:34%; right:34%; bottom:6px; height:4px; border-radius:4px; background:#b1aeaa; }
+.meta:hover .tendina,.meta:focus-visible .tendina { transform:translateY(-101%); }
+.nome { padding:0 22px; width:100%; display:block; } .nome h3 { font-size:25px; } .nome p { font-size:14px; color:var(--ink2); } .nome .big { font-size:34px; display:block; margin-top:8px; }
+.grande { grid-column:span 2; flex-direction:row; flex-wrap:wrap; align-content:space-between; } .grande .vano { width:44%; align-self:stretch; } .grande .nome { width:56%; align-self:center; } .grande .nome h3 { font-size:clamp(34px,4vw,50px); } .grande .nome .big { font-size:clamp(42px,5vw,62px); } .grande .sotto { border-top:1px solid var(--line); } .grande .vano { background:none; } .grande .oblo { width:min(190px,78%); }
+@supports (animation-timeline:view()) { .tendina { animation:alza linear both; animation-timeline:view(); animation-range:entry 35% cover 34%; } @keyframes alza { from { transform:translateY(-4%); } to { transform:translateY(-84%); } } .meta:hover .tendina,.meta:focus-visible .tendina { animation:none; } }
+.sotto { padding:14px 22px 20px; width:100%; font-size:14px; color:var(--ink2); } .sotto b { color:var(--ink); font-weight:600; }
+.tempo { display:grid; grid-template-columns:repeat(5,1fr); position:relative; margin-top:12px; font-size:12px; text-align:center; padding-top:15px; }
+.tempo::before { content:""; position:absolute; inset:0 0 auto; height:8px; border-radius:9px; background:var(--soft); } .tempo i { position:absolute; top:0; height:8px; border-radius:9px; background:var(--dot); }
+.vuoto { grid-column:1/-1; background:var(--surface); border-radius:24px; padding:44px 28px; text-align:center; color:var(--ink2); }
+
+/* Infografiche */
+.bento { display:grid; grid-template-columns:1.25fr 1fr; gap:18px; margin-top:36px; } .box { background:var(--surface); border-radius:28px; padding:28px; min-width:0; } .box h3 { font-size:25px; } .box > p { color:var(--ink2); font-size:15px; margin-top:6px; }
+.largo { grid-column:1/-1; }
+#scatter { width:100%; display:block; margin-top:14px; overflow:visible; } #scatter text { fill:var(--ink2); font-size:13px; } #scatter .et { fill:var(--ink); font-weight:600; } #scatter line { stroke:var(--line); } #scatter .pt { fill:var(--dot); stroke:var(--surface); stroke-width:2; transition:r .2s; } #scatter g:hover .pt,#scatter g:focus .pt { r:10; } #scatter g { cursor:pointer; outline:none; }
+.calore { display:grid; grid-template-columns:auto repeat(6,minmax(0,1fr)); gap:4px; margin-top:20px; font-size:13px; align-items:center; } .calore > span { color:var(--ink2); font-size:12px; text-align:center; line-height:1.2; } .calore > span.w { text-align:left; padding-right:8px; white-space:nowrap; }
+.cella { border-radius:9px; min-height:42px; font-variant-numeric:tabular-nums; background:var(--soft); color:var(--ink2); display:grid; place-items:center; padding:0; width:100%; transition:transform .2s; } button.cella:hover { transform:scale(1.1); }
+.parti { display:flex; gap:2px; margin-top:18px; } .parti div { height:56px; border-radius:10px; color:#fff; display:flex; align-items:center; padding:0 16px; font-size:22px; font-weight:600; background:#2370cd; } .parti div + div { background:#6a4ce2; }
+.leg { display:flex; gap:22px; margin-top:12px; font-size:14px; flex-wrap:wrap; } .leg span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; background:#2370cd; margin-right:7px; } .leg span + span::before { background:#6a4ce2; }
+
+/* Coppia di compagnie */
+.coppia { background:var(--surface); border-radius:30px; padding:clamp(22px,4vw,44px); margin-top:36px; display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,5vw,56px); }
+.coppia form { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-content:start; } .coppia label { font-size:13px; color:var(--ink2); display:grid; gap:5px; min-width:0; }
+.coppia input,.coppia select { width:100%; min-width:0; background:var(--soft); border:0; border-radius:12px; padding:12px 13px; color:var(--ink); min-height:48px; } .coppia form .btn,.tutta { grid-column:1/-1; }
+.resto { display:flex; flex-direction:column; justify-content:center; } .resto .big { font-size:clamp(48px,7vw,80px); } .metro { height:14px; border-radius:9px; background:var(--h1); margin:22px 0 10px; overflow:hidden; } .metro i { display:block; height:100%; width:0; background:var(--dot); border-radius:9px; transition:width .45s cubic-bezier(.2,.8,.2,1); }
+.righe { display:grid; gap:8px; margin-top:18px; } .rigo { background:var(--surface); border-radius:18px; padding:15px 20px; display:grid; grid-template-columns:92px 1fr 1fr auto; gap:16px; align-items:center; font-size:15px; } .rigo small { color:var(--ink2); display:block; } .rigo .big { font-size:21px; } .rigo button { color:var(--blue); min-height:40px; }
+footer { color:var(--ink2); font-size:13px; padding:72px 0 48px; }
+
+/* Carta d'imbarco */
+dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-height:92svh; border-radius:30px; background:var(--page); color:var(--ink); overflow:auto; } dialog::backdrop { background:#05071aa8; backdrop-filter:blur(12px); } dialog[open] { animation:sali .45s cubic-bezier(.2,.8,.2,1); }
+.foglio { display:grid; grid-template-columns:1.1fr 1fr; } .pass { color:#fff; padding:28px; display:flex; flex-direction:column; gap:22px; min-height:500px; justify-content:space-between; }
+.codici { display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; } .codici .big { font-size:48px; } .codici svg { width:100%; } .pass h3 { font-size:34px; }
+.tratte { display:grid; grid-template-columns:1fr 1fr; gap:14px; border-top:2px dashed #ffffff59; padding-top:20px; margin-inline:-28px; padding-inline:28px; position:relative; } .tratte::before,.tratte::after { content:""; position:absolute; top:-13px; width:24px; height:24px; border-radius:50%; background:var(--page); left:-12px; } .tratte::after { left:auto; right:-12px; }
+.tratte small,.tratte span { display:block; font-size:14px; } .tratte b { font-size:25px; font-weight:600; letter-spacing:-.02em; } .pie { display:flex; justify-content:space-between; align-items:end; } .pie .big { font-size:52px; } .pie p { font-size:14px; text-align:right; }
+.date { padding:28px 22px; display:flex; flex-direction:column; min-height:0; } .date h3 { font-size:21px; margin-bottom:12px; padding-right:44px; } .elenco { display:grid; gap:6px; overflow:auto; max-height:370px; padding:3px; align-content:start; flex:1; }
+.data { text-align:left; border-radius:14px; padding:11px 14px; background:var(--surface); display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:15px; } .data small { display:block; color:var(--ink2); } .data[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--dot); }
+.chiudi { position:absolute; top:18px; right:18px; width:40px; height:40px; border-radius:50%; background:var(--soft); font-size:20px; z-index:3; } .date .btn { margin-top:14px; width:100%; }
+#tip { position:fixed; pointer-events:none; z-index:60; background:#1d1d1f; color:#fff; padding:9px 13px; border-radius:12px; font-size:13px; white-space:pre-line; box-shadow:0 8px 24px #0005; }
+
+@supports (animation-timeline:view()) { .sorgi { animation:sorgi linear both; animation-timeline:view(); animation-range:entry 0% entry 45%; } @keyframes sorgi { from { opacity:.15; transform:translateY(54px) scale(.97); } } }
+@media (max-width:820px) {
+  .scelte { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin-inline:-20px; padding:4px 20px; gap:10px; width:auto; } .scelta { flex:0 0 min(70%,280px); scroll-snap-align:center; } .griglia { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .fondo .su { margin-bottom:20px; } .parola { top:11vh; } .saluto { font-size:15px; white-space:nowrap; } .mappa,.bento,.coppia,.foglio { grid-template-columns:minmax(0,1fr); } .info { min-height:0; } .info .big { font-size:44px; }
+  .barra .wrap { flex-direction:column; align-items:stretch; gap:8px; } html { scroll-padding-top:120px; } .chips { flex:none; } .seg { align-self:start; } .box { padding:22px 16px; } .pass { min-height:0; } .elenco { max-height:none; } .rigo { grid-template-columns:1fr 1fr; } .chiudi { position:fixed; top:20px; right:24px; }
+}
+@media (max-aspect-ratio:7/10) { .parola { top:15.5svh; font-size:29vw; } .sberla { padding-top:24svh; } .sberla p { font-size:24vw; } .saluto { top:calc(22px + env(safe-area-inset-top)); } .ryan { margin-bottom:12px; } }
+/* Telefono: via sfocature e filtri, che su Safari rendono tutto scattoso */
+@media (pointer:coarse),(max-width:580px) { .scelta { backdrop-filter:none; background:#251743d9; } .barra { backdrop-filter:none; background:var(--page); box-shadow:0 1px 0 var(--line); } dialog::backdrop { backdrop-filter:none; background:#05071ac7; } .nubi { filter:none; opacity:.3; } .tendina { transition:none; } .intro .parola span { animation-name:letteraT; } .scelta:hover,.btn:hover { transform:none; } .btn:active,.scelta:active,.meta:active { transform:scale(.97); } button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; } }
+@keyframes letteraT { from { opacity:0; transform:translateY(.35em) scale(1.3); } 45% { opacity:1; } to { opacity:1; transform:none; } }
+@media (max-width:580px) { dialog { width:100%; max-width:100%; margin:auto 0 0; border-radius:28px 28px 0 0; max-height:93svh; } dialog[open] { animation:foglioSu .42s cubic-bezier(.2,.9,.25,1); } .date { padding-bottom:calc(24px + env(safe-area-inset-bottom)); } .chiudi { position:absolute; top:16px; right:16px; } .barra .wrap { padding-block:8px; gap:6px; } .chips { margin-inline:-20px; padding-inline:20px; } section.wrap { padding-top:64px; } .hero .lead { font-size:16px; } .azioni { margin-top:14px; } .fondo .su { margin-bottom:14px; } }
+@keyframes foglioSu { from { transform:translateY(100%); } }
+@media (max-width:580px) { .meta { border-radius:24px; } .oblo { width:min(112px,62%); } .nome,.sotto { padding-inline:15px; } .nome h3 { font-size:20px; overflow-wrap:anywhere; } .nome .big { font-size:26px; } .meta:not(.grande) .tempo span { font-size:10px; } .calore { font-size:11px; gap:3px; } .calore > span { font-size:10px; } .calore > span.w { white-space:normal; } .coppia form { grid-template-columns:minmax(0,1fr); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .velo { opacity:0; } .ryan { opacity:1; } .colpo .sberla { transform:none; } html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<header class="hero intro" id="hero">
+  <canvas id="glCielo" aria-hidden="true"></canvas>
+  <p class="saluto" id="saluto"></p>
+  <div class="parola big" aria-hidden="true"><span style="--i:0">A</span><span style="--i:1">l</span><span style="--i:2">t</span><span style="--i:3">r</span><span style="--i:4">o</span><span style="--i:5">v</span><span style="--i:6">e</span></div>
+  <div class="sberla" id="sberla" aria-hidden="true"><p class="big">Beccati<br>questa,<br>Ryan.</p></div>
+  <canvas id="glAereo" aria-hidden="true"></canvas>
+  <div class="wrap fondo">
+    <button class="ryan" id="ryan">Beccati questa, Ryan</button><div class="su"><h1 class="prezzo" id="titolo"></h1><p class="lead" id="sommario"></p><p class="fresco" id="fresco"></p>
+    <div class="azioni"><button class="btn" id="sorpresa">Sorprendimi</button><a class="btn vetro" href="#mete">Scopri le mete</a></div></div>
+    <div class="scelte" id="scelte"></div>
+  </div>
+  <div class="tuffo"></div><div class="velo"></div>
+</header>
+
+<nav class="barra" aria-label="Filtri"><div class="wrap"><div class="chips" id="chips"></div><div class="seg" id="aeroporti"></div></div></nav>
+<div class="wrap" id="avvisi"></div>
+
+<main>
+  <section class="wrap"><h2>Da Milano, ovunque.</h2><p class="lead" id="mappaTesto"></p>
+    <div class="mappa sorgi"><div class="tela" id="tela"><canvas></canvas><svg role="group" aria-label="Mappa delle destinazioni"></svg></div><div class="info" id="info"></div></div>
+  </section>
+  <section class="wrap" id="mete">
+    <div class="testa"><div><h2>Scegli il tuo altrove.</h2><p class="lead">Dal finestrino vedi il cielo dell'ora in cui parti.</p></div><div class="seg" id="ordine"></div></div>
+    <div class="griglia" id="griglia"></div><button class="btn blu altre" id="altre" hidden></button>
+  </section>
+  <section class="wrap"><h2>Il weekend, misurato.</h2><p class="lead">Passa sopra per i dettagli, tocca per aprire il volo.</p>
+    <div class="bento">
+      <div class="box largo sorgi"><h3 id="scTitolo"></h3><p>Ogni punto è un volo: più è a destra più tempo resti, più è in basso meno spendi.</p><svg id="scatter" role="group" aria-label="Ore a destinazione e prezzo"></svg></div>
+      <div class="box largo sorgi"><h3>Quando conviene</h3><p>Prezzo più basso, in euro, per weekend e giorni di viaggio.</p><div class="calore" id="calore"></div></div>
+      <div class="box sorgi"><h3>Mese per mese</h3><p>Quanti voli entro 40 € ho trovato. Tocca un mese per vederli.</p><div id="mesi"></div></div>
+      <div class="box sorgi"><h3>Bergamo o Malpensa</h3><p>Da dove partono le offerte trovate.</p><div id="split"></div></div>
+    </div>
+  </section>
+  <section class="wrap"><h2>Vai con una, torna con l'altra.</h2><p class="lead">Hai visto un volo su Wizz Air o easyJet? Inseriscilo: lo abbiniamo ai ritorni e alle andate Ryanair entro 40 €.</p>
+    <div class="coppia sorgi">
+      <form id="form">
+        <label>Tratta<select name="verso"><option value="andata">Andata</option><option value="ritorno">Ritorno</option></select></label>
+        <label>Compagnia<input name="compagnia" list="comp" required maxlength="30" placeholder="Wizz Air"></label>
+        <label>Aeroporto di Milano<select name="casa"><option value="BGY">Bergamo</option><option value="MXP">Malpensa</option><option value="LIN">Linate</option></select></label>
+        <label>Destinazione (codice)<input name="meta" list="codici" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="TIA" title="Tre lettere, per esempio TIA"></label>
+        <label>Partenza del volo<input name="quando" type="datetime-local" required></label>
+        <label>Prezzo in euro<input name="prezzo" type="number" min="0" max="40" step="0.01" required placeholder="19,99"></label>
+        <button class="btn blu">Trova l'altra metà</button>
+      </form>
+      <div class="resto"><p id="restoA"></p><p class="big" id="restoN"></p><div class="metro"><i id="restoB"></i></div><p class="lead" style="font-size:15px;margin:0" id="restoC"></p></div>
+    </div>
+    <datalist id="comp"><option>Wizz Air<option>easyJet</datalist><datalist id="codici"></datalist>
+    <div class="righe" id="manuali"></div><div id="miste"></div>
+  </section>
+</main>
+<footer class="wrap" id="piede"></footer>
+<dialog id="foglio" aria-label="Dettagli del volo"></dialog>
+<div id="tip" hidden></div>
+
+<script>/*DATI*/</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const D = window.DATI || { offerte: [], weekend: [], storico: {}, errori: [], budget: 40 };
+const FERMO = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const eur = (n) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+const quandoLetto = (iso) => { const d = new Date(iso), g = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()), n = Math.round((g(new Date()) - g(d)) / 864e5); return `${n === 0 ? 'oggi' : n === 1 ? 'ieri' : `il ${d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`} alle ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`; };
+const G = (t, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(t.slice(0, 10) + 'T12:00').toLocaleDateString('it-IT', o);
+const ora = (t) => t.slice(11, 16), quando = (t) => `${G(t)}, ${ora(t)}`;
+const piu = (t, n) => { const d = new Date(t + 'T12:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const minuti = (a, b) => (Date.parse(b + 'Z') - Date.parse(a + 'Z')) / 6e4;
+const nomeW = (w) => { const b = piu(w, 4); return w.slice(5, 7) === b.slice(5, 7) ? `${+w.slice(8)}–${+b.slice(8)} ${G(b, { month: 'short' })}` : `${G(w, { day: 'numeric', month: 'short' })} – ${G(b, { day: 'numeric', month: 'short' })}`; };
+const CASA = { BGY: 'Bergamo', MXP: 'Malpensa', LIN: 'Linate' };
+const corta = (c) => c.replace(/ \(.*\)| El Prat/g, '');
+const COMBO = { 'gio-sab': 'gio sab', 'gio-dom': 'gio dom', 'ven-dom': 'ven dom', 'ven-lun': 'ven lun', 'sab-dom': 'sab dom', 'sab-lun': 'sab lun' };
+const REGOLE = { '4-6': ['17:30', '23:59', '16:00'], '4-0': ['17:30', '23:59', '00:00'], '5-0': ['17:30', '23:59', '16:00'], '5-1': ['17:30', '23:59', '16:00'], '6-0': ['00:00', '12:00', '17:30'], '6-1': ['00:00', '12:00', '16:00'] };
+function valida(out, ret) {
+  const a = new Date(out.slice(0, 10) + 'T12:00Z'), r = new Date(ret.slice(0, 10) + 'T12:00Z'), g = (r - a) / 864e5, k = REGOLE[`${a.getUTCDay()}-${r.getUTCDay()}`];
+  return !!k && g > 0 && g < 5 && ora(out) >= k[0] && ora(out) <= k[1] && ora(ret) >= k[2];
+}
+// Ore a terra: arrivo e ripartenza sono entrambi in ora locale della destinazione.
+D.offerte.forEach((o) => { o.ore = Math.round(minuti(o.andata.arrivo, o.ritorno.partenza) / 60); });
+const perId = new Map(D.offerte.map((o) => [o.id, o]));
+const economico = (a, b) => a.totale - b.totale || b.ore - a.ore;
+const lungo = (a, b) => b.ore - a.ore || a.totale - b.totale;
+const gruppi = (l) => { const m = new Map(); l.forEach((o) => m.set(o.a, [...(m.get(o.a) || []), o])); return m; };
+
+function cielo(t) {
+  const h = +t.slice(11, 13);
+  const [a, b, s] = h < 5 || h >= 21 ? ['#080c28', '#2b3474', '#dfe6ffb0'] : h < 8 ? ['#262c63', '#a94f68', '#ffc07a'] : h < 13 ? ['#124a8c', '#2f78bd', '#fff0b8'] : h < 19 ? ['#3a2765', '#a64268', '#ffb06b'] : ['#171d4c', '#6a3873', '#ff9d72'];
+  return `background:linear-gradient(165deg,${a},${b});--sole:${s}`;
+}
+function tempo(o) {
+  const inizio = o.weekend + 'T00:00', p = (t) => minuti(inizio, t) / 7200 * 100, a = p(o.andata.arrivo), b = p(o.ritorno.partenza);
+  return `<div class="tempo" role="img" aria-label="A destinazione da ${quando(o.andata.arrivo)} a ${quando(o.ritorno.partenza)}"><i style="left:${a}%;width:${b - a}%"></i><span>gio</span><span>ven</span><span>sab</span><span>dom</span><span>lun</span></div>`;
+}
+const tipVolo = (o) => `${corta(o.citta)}, ${eur(o.totale)}\n${quando(o.andata.partenza)} da ${CASA[o.da]}\nRitorno ${quando(o.ritorno.partenza)}\n${o.ore} ore a destinazione`;
+
+/* ---- Apertura ---- */
+const tutte = [...D.offerte].sort(economico), migliore = tutte[0];
+(() => {
+  const h = new Date().getHours();
+  $('saluto').textContent = `${h < 5 || h >= 18 ? 'Buonasera' : h < 13 ? 'Buongiorno' : 'Buon pomeriggio'}. Ti diamo il benvenuto a bordo.`;
+  if (!migliore) { $('titolo').textContent = 'Nessun volo, per ora.'; $('sommario').textContent = 'Nessuna offerta entro il budget nei prossimi mesi.'; $('sorpresa').hidden = true; return; }
+  $('titolo').innerHTML = `<span class="sr">Altrove. </span>Il weekend parte da <span id="conta">${eur(migliore.totale)}</span>`;
+  $('sommario').textContent = `${D.offerte.length} voli per ${gruppi(D.offerte).size} città. Andata e ritorno, nei tuoi orari, mai sopra i ${D.budget} €.`;
+  $('fresco').textContent = `Prezzi letti ${quandoLetto(D.aggiornato)}`;
+  const presto = [...D.offerte].sort((a, b) => a.andata.partenza.localeCompare(b.andata.partenza) || economico(a, b))[0];
+  const diverso = [...D.offerte].sort(lungo).find((o) => o.a !== migliore.a && o.a !== presto.a) || [...D.offerte].sort(lungo)[0];
+  $('scelte').innerHTML = [['Al prezzo più basso', migliore], ['Per restare a lungo', diverso], ['La prima partenza', presto]].map(([n, o], i) => `<button class="scelta" data-apri="${o.id}" style="--i:${i}"><small>${n}</small><b>${esc(corta(o.citta))}</b><span class="big">${eur(o.totale)}</span><em>${G(o.andata.partenza)}, ${o.ore} ore lì</em></button>`).join('');
+  if (!FERMO) {
+    let t0 = 0; const fine = () => { $('conta').textContent = eur(migliore.totale); };
+    const passo = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / 900)); $('conta').textContent = eur(D.budget + (migliore.totale - D.budget) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(passo); };
+    addEventListener('decollo', () => { t0 = performance.now() + 1050; requestAnimationFrame(passo); setTimeout(fine, 2100); }, { once: true });
+  }
+})();
+function decolla() { $('hero').classList.add('via'); setTimeout(() => $('hero').classList.remove('intro'), 2300); dispatchEvent(new Event('decollo')); }
+$('hero').addEventListener('pointerdown', () => $('hero').classList.remove('intro'));
+addEventListener('scroll', () => { const p = Math.min(1, scrollY / innerHeight); if (p < 1 || scrollY < innerHeight * 1.5) { $('hero').style.setProperty('--tuffo', Math.max(0, (p - .45) / .5).toFixed(3)); $('hero').style.setProperty('--giu', p.toFixed(3)); } }, { passive: true });
+
+$('ryan').addEventListener('click', () => { const x = $('hero'); if (x.classList.contains('colpo')) return; x.classList.remove('intro'); x.classList.add('colpo'); scena?.rulla(); setTimeout(() => x.classList.remove('colpo'), 2300); });
+
+/* ---- Filtri ---- */
+const F = { m: '', w: '', da: '', ordine: 'economico' };
+const MESI = [...new Set(D.weekend.map((w) => w.slice(0, 7)))], nomeM = (m) => { const n = G(m + '-01', { month: 'long' }); return n[0].toUpperCase() + n.slice(1); };
+const nelPeriodo = (o) => F.w ? o.weekend === F.w : o.weekend.startsWith(F.m);
+const premi = (el, voci, k) => { el.innerHTML = voci.map(([v, n]) => `<button class="${el.id === 'chips' ? 'chip' : ''}" data-v="${v}" aria-pressed="${F[k] === v}">${n}</button>`).join(''); el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; F[k] = b.dataset.v; [...el.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); disegna(); }; };
+function disegnaChips() {
+  const voce = (attr, testo, on, extra = '') => `<button class="chip${extra}" ${attr} aria-pressed="${on}">${testo}</button>`, conta = (f) => D.offerte.filter((o) => (!F.da || o.da === F.da) && f(o)).length;
+  $('chips').innerHTML = voce('data-m=""', 'Tutti i mesi', !F.m) + MESI.map((m) => voce(`data-m="${m}"`, `${nomeM(m)} <small>${conta((o) => o.weekend.startsWith(m))}</small>`, F.m === m && !F.w)
+    + (F.m === m ? D.weekend.filter((w) => w.startsWith(m)).map((w) => voce(`data-w="${w}"`, nomeW(w), F.w === w, ' fine')).join('') : '')).join('');
+}
+$('chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.w) F.w = F.w === b.dataset.w ? '' : b.dataset.w; else { F.m = b.dataset.m; F.w = ''; } disegna(); const n = $('chips').querySelector('[aria-pressed=true]'); $('chips').scrollTo({ left: n.offsetLeft - $('chips').offsetLeft - 12, behavior: FERMO ? 'auto' : 'smooth' }); };
+premi($('aeroporti'), [['', 'Tutti'], ['BGY', 'Bergamo'], ['MXP', 'Malpensa']], 'da');
+premi($('ordine'), [['economico', 'Prezzo'], ['lungo', 'Tempo lì']], 'ordine');
+
+/* ---- Mappa ---- */
+const POS = { TIA:[19.7,41.4],PMO:[13.1,38.2],CTA:[15.1,37.5],SUF:[16.2,38.9],REG:[15.7,38.1],PSR:[14.2,42.4],CAG:[9.1,39.3],TPS:[12.5,37.9],NAP:[14.3,40.9],BRI:[16.8,41.1],BDS:[17.9,40.7],AHO:[8.3,40.6],OLB:[9.5,40.9],CIY:[14.6,37],CRV:[17.1,39],FCO:[12.3,41.8],CIA:[12.6,41.8],WMI:[20.7,52.5],WAW:[21,52.2],KRK:[19.8,50.1],KTW:[19.1,50.5],WRO:[16.9,51.1],POZ:[16.8,52.4],GDN:[18.5,54.4],RZE:[22,50.1],LUZ:[22.7,51.2],SZZ:[14.9,53.6],CRL:[4.5,50.5],BRU:[4.5,50.9],MAD:[-3.6,40.5],MAN:[-2.3,53.4],LPL:[-2.9,53.3],AGP:[-4.5,36.7],VLC:[-.5,39.5],STN:[.2,51.9],LTN:[-.4,51.9],LGW:[-.2,51.1],BHX:[-1.7,52.5],BRS:[-2.7,51.4],EMA:[-1.3,52.8],EDI:[-3.4,55.9],NCL:[-1.7,55],LBA:[-1.7,53.9],CWL:[-3.3,51.4],BCN:[2.1,41.3],GRO:[2.8,41.9],REU:[1.2,41.1],ALC:[-.6,38.3],SVQ:[-5.9,37.4],IBZ:[1.4,38.9],PMI:[2.7,39.6],ZAZ:[-1,41.7],SDR:[-3.8,43.4],VIT:[-2.7,42.9],SCQ:[-8.4,42.9],XRY:[-6.1,36.7],MAH:[4.2,39.9],OPO:[-8.7,41.2],LIS:[-9.1,38.8],FAO:[-8,37],CPH:[12.7,55.6],BLL:[9.2,55.7],AAR:[10.6,56.3],ARN:[17.9,59.6],GOT:[12.3,57.7],MMX:[13.4,55.5],OSL:[11.1,60.2],TRF:[10.3,59.2],HEL:[25,60.3],TLL:[24.8,59.4],RIX:[24,56.9],VNO:[25.3,54.6],KUN:[24.1,55],CLJ:[23.7,46.8],OTP:[26.1,44.6],IAS:[27.6,47.2],SOF:[23.4,42.7],BUD:[19.3,47.4],PRG:[14.3,50.1],PED:[15.7,50],BTS:[17.2,48.2],VIE:[16.6,48.1],SZG:[13,47.8],BER:[13.5,52.4],CGN:[7.1,50.9],NRN:[6.1,51.6],HHN:[7.3,49.9],HAM:[10,53.6],BRE:[8.8,53],FKB:[8.1,48.8],FMM:[10.2,48],NUE:[11.1,49.5],EIN:[5.4,51.5],DUB:[-6.3,53.4],ORK:[-8.5,51.8],SNN:[-8.9,52.7],BVA:[2.1,49.5],BOD:[-.7,44.8],TLS:[1.4,43.6],MRS:[5.2,43.4],NTE:[-1.6,47.2],LUX:[6.2,49.6],MLA:[14.5,35.9],ATH:[23.9,37.9],SKG:[23,40.5],CFU:[19.9,39.6],CHQ:[24.1,35.5],RHO:[28.1,36.4],KGS:[27.1,36.8],ZAD:[15.3,44.1],DBV:[18.3,42.6],ZAG:[16.1,45.7],TGD:[19.3,42.4],TIV:[18.7,42.4],RAK:[-8,31.6],FEZ:[-5,33.9],TNG:[-5.9,35.7],AGA:[-9.4,30.3] };
+const TERRA = ['-9,43.2 -8.9,41 -9.4,38.7 -8.8,37 -6.3,36.6 -5.5,36 -2,36.8 -.7,37.7 .1,38.7 -.3,39.5 .8,40.8 3.2,41.9 3.1,42.6 -1.7,43.4 -8,43.7','-1.7,43.4 -1.2,46 -2.5,47.3 -4.7,48 -4.6,48.6 -1.6,48.7 -1.8,49.7 .1,49.6 1.6,50.8 3.5,51.5 4.7,53 7,53.5 8.6,54 8.2,55.5 8.2,57 10.5,57.6 10.3,56.2 10,54.8 11,54 14,54 18.5,54.7 21,55.2 21,57.3 24,57.2 23.5,59 28,59.5 30,60 42,60 42,47 38,47 35,46.3 33,46 31,46.6 29.7,45 28.6,43.8 27.7,42.5 28.2,41.5 29,41.1 26.5,40.7 24,40.8 22.8,40.4 23.5,39 24,38 23,37.3 22.8,36.5 21.7,36.8 21.2,38.2 20,39.7 19.4,41.3 18.4,42.5 16,43.6 14.8,45 13.7,44.9 13.6,45.7 12.3,45.3 12.4,44.3 13.6,43.5 14.2,42.4 16,41.9 18.4,40.2 17,40.4 16.6,39.7 17.1,39 16.1,37.9 15.7,38 16.1,39 15.3,40.1 14.3,40.8 12.3,41.7 10.5,42.8 10.2,43.9 8.8,44.4 7.5,43.8 5,43.3 3.1,43 3.1,42.6','-5.6,50.1 -3.5,50.3 1.3,51.1 1.7,52.7 .2,53 -.2,54.2 -1.6,55.3 -2.1,56.3 -1.8,57.5 -4,57.8 -3.2,58.6 -5,58.5 -6,56.6 -4.8,55.5 -3.2,54.9 -3,53.6 -4.5,53.2 -4.2,52.4 -5.2,51.8 -3,51.4 -4.3,51.1','-6.2,53.5 -6.2,52.2 -9.8,51.6 -9.3,53.2 -10,54.2 -8.2,55.1 -6,55.1 -5.6,54.4','12.4,38.1 15.6,38.3 15.1,36.6 12.4,37.6','8.2,40.9 9.5,41.3 9.8,39.1 8.4,38.8','8.6,42.3 9.4,43 9.5,41.6 8.8,41.5','23.5,35.6 26.3,35.3 24.8,34.8','2.3,39.6 3.2,40 3.5,39.5 2.8,39.2','11,55.8 12.6,56.1 12.4,54.9 11.1,55.1','11.2,59 12.8,56 12.9,55.4 14.3,55.5 16.5,56.8 18.8,59.8 18,64 5,64 5.2,59 7,58','26.2,39.5 29,41 31.5,41.3 42,41.5 42,36.8 36,36.5 32,36.1 28,36.7','-9.8,28 -9.8,31.5 -6,35.8 -2,35.2 3,36.9 10,37.3 11,36.9 10.2,34.5 11,33 20,31 20,28'].map((s) => s.split(' ').map((p) => p.split(',').map(Number)));
+const dentro = (x, y) => TERRA.some((p) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [c, e] = p[j]; if (b > y !== e > y && x < (c - a) * (y - b) / (e - b) + a) d = !d; } return d; });
+const MILANO = [9.2, 45.5];
+let scelta = null, visibili = [], tour = !FERMO;
+function disegnaMappa() {
+  const tela = $('tela'), noti = D.offerte.filter((o) => POS[o.a]).map((o) => POS[o.a]).concat([MILANO]);
+  const x0 = Math.min(...noti.map((p) => p[0])) - 4.5, x1 = Math.max(...noti.map((p) => p[0])) + 4.5, y0 = Math.min(...noti.map((p) => p[1])) - 2, y1 = Math.max(...noti.map((p) => p[1])) + 2;
+  const W = 1000, kx = W / (x1 - x0), ky = kx * 1.47, H = (y1 - y0) * ky, px = ([x, y]) => [(x - x0) * kx, (y1 - y) * ky];
+  tela.style.aspectRatio = `${W}/${H}`;
+  const cw = tela.clientWidth || 700, r = W / cw, cv = tela.querySelector('canvas'), q = Math.min(2, devicePixelRatio || 1);
+  const chiave = [cw, q, W, H].join(); if (disegnaMappa.k !== chiave) { disegnaMappa.k = chiave; cv.width = cw * q; cv.height = cw * H / W * q;
+  const c = cv.getContext('2d'), z = cv.width / W, passo = 9 * r; c.fillStyle = '#8f9be0'; c.globalAlpha = .42;
+  for (let j = 0, y = passo / 2; y < H; y += passo * .87, j++) for (let x = j % 2 ? passo / 2 : 0; x < W; x += passo) if (dentro(x / kx + x0, y1 - y / ky)) { c.beginPath(); c.arc(x * z, y * z, 2.1 * r * z, 0, 7); c.fill(); } }
+  const g = [...gruppi(visibili)].map(([k, l]) => [...l].sort(economico)[0]).filter((o) => POS[o.a]).sort(economico);
+  if (!g.some((o) => o.a === scelta)) scelta = g[0]?.a ?? null;
+  const [mx, my] = px(MILANO), f = 13 * r, box = [[mx - 40 * r, my - 10 * r, mx + 40 * r, my + 28 * r]];
+  const arco = (o) => { const [x, y] = px(POS[o.a]), d = Math.hypot(x - mx, y - my), s = x < mx ? 1 : -1; return `M${mx} ${my}Q${(x + mx) / 2 - (y - my) * .16 * s * -1} ${(y + my) / 2 - d * .2} ${x} ${y}`; };
+  const on = g.find((o) => o.a === scelta), ord = on ? [on, ...g.filter((o) => o !== on)] : g;
+  const punti = ord.map((o) => {
+    const [x, y] = px(POS[o.a]), n = corta(o.citta), w = n.length * f * .6 + 8 * r, attivo = o === on;
+    const prove = [[x + 9 * r, 'start', x + 9 * r], [x - 9 * r, 'end', x - 9 * r - w]].map(([tx, an, l]) => ({ tx, an, b: [l, y - f * .7, l + w, y + f * .7] }));
+    const ok = prove.find(({ b }) => b[0] > 4 && b[2] < W - 4 && !box.some((k) => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]));
+    if (ok) box.push(ok.b); box.push([x - 6 * r, y - 6 * r, x + 6 * r, y + 6 * r]);
+    return `<g class="punto${attivo ? ' on' : ''}" data-meta="${o.a}" tabindex="0" role="button" aria-label="${esc(n)}, da ${eur(o.totale)}" data-tip="${esc(`${n}, da ${eur(o.totale)}`)}"><circle cx="${x}" cy="${y}" r="${15 * r}" fill="transparent"/>${attivo ? `<circle cx="${x}" cy="${y}" r="${11 * r}" fill="#ffc58a" opacity=".3"/>` : ''}<circle class="c" cx="${x}" cy="${y}" r="${(attivo ? 5.5 : 4) * r}"/>${ok ? `<text x="${ok.tx}" y="${y + f * .35}" text-anchor="${ok.an}" font-size="${f}" font-weight="${attivo ? 700 : 500}" stroke-width="${4 * r}">${esc(n)}</text>` : ''}</g>`;
+  }).reverse().join('');
+  const svg = tela.querySelector('svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g.map((o) => o === on ? '' : `<path class="rotta" d="${arco(o)}" stroke-width="${1.3 * r}"/>`).join('')
+    + (on ? `<path class="rotta on" pathLength="1" d="${arco(on)}" stroke-width="${2.6 * r}"/>` : '')
+    + `<circle cx="${mx}" cy="${my}" r="${6 * r}" fill="#fff"/><text x="${mx}" y="${my + 21 * r}" text-anchor="middle" font-size="${f}" font-weight="700" fill="#fff" stroke="#12173c" stroke-width="${4 * r}" paint-order="stroke">Milano</text>` + punti
+    + (on && !FERMO ? `<path d="M13 0 3-3-3-12h-3l3 9-8 1-3-4h-2l2 6-2 6h2l3-4 8 1-3 9h3l6-9z" fill="#fff"><animateMotion dur="2.6s" repeatCount="indefinite" rotate="auto" path="${arco(on)}"/><animateTransform attributeName="transform" type="scale" values="${r * .85}" dur="9s" additive="sum" repeatCount="indefinite"/></path>` : '');
+  if (on) { const l = visibili.filter((o) => o.a === on.a); $('info').innerHTML = `<p>${esc(on.paese)}</p><h3>${esc(on.citta)}</h3><p class="big" style="color:#fff">${eur(on.totale)}</p><p>${l.length === 1 ? 'Una data disponibile' : `${l.length} date disponibili`}.<br>La migliore: ${quando(on.andata.partenza)}, da ${CASA[on.da]}.</p><button class="btn" data-apri="${on.id}">Vedi i voli</button>`; }
+  else $('info').innerHTML = '<p>Nessuna rotta con questi filtri.</p>';
+  return g;
+}
+$('tela').addEventListener('click', (e) => { const p = e.target.closest('[data-meta]'); if (p) { tour = false; scelta = p.dataset.meta; disegnaMappa(); } });
+$('tela').addEventListener('keydown', (e) => { const p = e.target.closest('[data-meta]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tour = false; scelta = p.dataset.meta; disegnaMappa(); $('tela').querySelector('.punto.on')?.focus(); } });
+document.querySelector('.mappa').addEventListener('pointerenter', () => { tour = false; });
+setInterval(() => { const b = $('tela').getBoundingClientRect(); if (!tour || $('foglio').open || b.bottom < 0 || b.top > innerHeight) return; const k = [...gruppi(visibili)].map(([a]) => a).filter((a) => POS[a]); if (k.length > 1) { scelta = k[(k.indexOf(scelta) + 1) % k.length]; disegnaMappa(); } }, 3800);
+let att; addEventListener('resize', () => { clearTimeout(att); att = setTimeout(() => { disegnaMappa(); disegnaScatter(); }, 150); });
+
+/* ---- Mete, grafici ---- */
+function disegnaMete() {
+  const ord = F.ordine === 'lungo' ? lungo : economico;
+  const g = [...gruppi(visibili).values()].map((l) => [...l].sort(ord)).sort((a, b) => ord(a[0], b[0]));
+  const g7 = tutteLeMete ? g : g.slice(0, 7);
+  $('altre').hidden = g7.length === g.length; $('altre').textContent = `Mostra tutte le ${g.length} città`;
+  $('griglia').innerHTML = g7.map((l, i) => { const o = l[0]; return `<button class="meta${i === 0 ? ' grande' : ''}" data-apri="${o.id}" style="--i:${i}"><span class="vano"><span class="oblo" style="${cielo(o.andata.partenza)}"><i class="astro"></i><i class="nubi"></i><svg viewBox="0 0 148 60" aria-hidden="true"><path d="M-4 62 96 27l12-17 5 1-7 19 10 3L44 62z" fill="#8f8ba3"/><path d="M-4 62 96 27l9 3L22 62z" fill="#d6d1de"/><path d="m96 27 12-17 5 1-7 19z" fill="#ff6a3d"/></svg><i class="tendina"></i></span></span><span class="nome"><h3>${esc(corta(o.citta))}</h3><p>${esc(o.paese)}${o.stato === 'scesa' ? `, prima ${eur(o.prima)}` : ''}</p><span class="big">${eur(o.totale)}</span></span><span class="sotto"><b>${quando(o.andata.partenza)}</b> da ${CASA[o.da]}<br>${o.ore} ore lì${l.length > 1 ? `, altre ${l.length - 1 === 1 ? 'una data' : `${l.length - 1} date`}` : ''}${tempo(o)}</span></button>`; }).join('') || '<p class="vuoto">Nessun volo con questi filtri. Prova un altro mese o entrambi gli aeroporti.</p>';
+}
+$('altre').onclick = () => { tutteLeMete = true; disegnaMete(); };
+function disegnaScatter() {
+  const s = $('scatter'), W = Math.max(300, s.clientWidth || 900), H = W < 600 ? 300 : 380, L = 44, B = 42, v = visibili;
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.height = H + 'px';
+  if (!v.length) { $('scTitolo').textContent = 'Nessun volo con questi filtri'; s.innerHTML = ''; return; }
+  const m = [...v].sort(lungo)[0]; $('scTitolo').textContent = `Fino a ${m.ore} ore via, per ${eur(m.totale)}`;
+  const x0 = Math.floor(Math.min(...v.map((o) => o.ore)) / 12) * 12, x1 = Math.max(x0 + 24, Math.ceil(m.ore / 12) * 12), y0 = Math.floor(Math.min(...v.map((o) => o.totale))) - 1, y1 = D.budget + .5;
+  const X = (h) => L + (h - x0) / (x1 - x0) * (W - L - 16), Y = (p) => H - B - (p - y0) / (y1 - y0) * (H - B - 14);
+  let h = ''; for (let p = Math.ceil(y0 / 5) * 5; p <= D.budget; p += 5) h += `<line x1="${L}" x2="${W}" y1="${Y(p)}" y2="${Y(p)}"/><text x="0" y="${Y(p) + 4}">${p} €</text>`;
+  for (let t = x0; t <= x1; t += 12) h += `<text x="${X(t)}" y="${H - 18}" text-anchor="middle">${t}</text>`;
+  h += `<text x="${W}" y="${H}" text-anchor="end">ore a destinazione</text>`;
+  h += v.map((o) => `<g tabindex="0" role="button" data-apri="${o.id}" data-tip="${esc(tipVolo(o))}" aria-label="${esc(tipVolo(o))}"><circle cx="${X(o.ore)}" cy="${Y(o.totale)}" r="13" fill="transparent"/><circle class="pt" cx="${X(o.ore)}" cy="${Y(o.totale)}" r="6.5"/></g>`).join('');
+  s.innerHTML = h + `<text class="et" x="${X(m.ore)}" y="${Y(m.totale) + 23}" text-anchor="middle">${esc(corta(m.citta))}</text>`;
+}
+function disegnaGriglie() {
+  const l = D.offerte.filter((o) => !F.da || o.da === F.da);
+  let h = '<span></span>' + Object.values(COMBO).map((c) => `<span>${c.replace(' ', '<br>')}</span>`).join('');
+  for (const w of D.weekend) { h += `<span class="w">${nomeW(w)}</span>`; for (const c of Object.keys(COMBO)) { const o = l.filter((x) => x.weekend === w && x.combinazione === c).sort(economico)[0]; const k = !o ? 0 : o.totale < 30.5 ? 3 : o.totale < 32.5 ? 2 : 1; h += o ? `<button class="cella" data-apri="${o.id}" data-tip="${esc(tipVolo(o))}" style="background:var(--h${k});color:${k === 3 ? '#fff' : '#0b0b0b'}">${Math.ceil(o.totale)}</button>` : '<span class="cella" title="Niente entro il budget">–</span>'; } }
+  $('calore').innerHTML = h; $('calore').style.setProperty('--n', D.weekend.length);
+  const mm = MESI.map((m) => { const x = l.filter((o) => o.weekend.startsWith(m)); return { m, n: x.length, min: Math.min(...x.map((o) => o.totale)) }; }), top = Math.max(1, ...mm.map((x) => x.n));
+  $('mesi').innerHTML = mm.map((x) => `<button class="mese" data-vai="${x.m}"><b>${nomeM(x.m)}</b><span class="asta"><i style="width:${x.n / top * 100}%"></i></span><span>${x.n ? `${x.n} voli, da ${eur(x.min)}` : 'niente entro 40 €'}</span></button>`).join('');
+  const v = D.offerte.filter(nelPeriodo), b = v.filter((o) => o.da === 'BGY'), m = v.filter((o) => o.da === 'MXP');
+  const min = (x) => x.length ? `da ${eur(Math.min(...x.map((o) => o.totale)))}, ${gruppi(x).size} città` : 'nessuna offerta';
+  $('split').innerHTML = `<div class="parti">${[b, m].filter((x) => x.length).map((x) => `<div style="flex:${x.length};${x === m ? 'background:#6a4ce2' : ''}">${x.length}</div>`).join('')}</div><div class="leg"><span>Bergamo, ${min(b)}</span><span>Malpensa, ${min(m)}</span></div><p style="margin-top:22px;font-size:15px;color:var(--ink2)">Linate non c'è: il bot controlla solo Ryanair. Se trovi un volo da lì, aggiungilo qui sotto.</p>`;
+}
+$('mesi').onclick = (e) => { const b = e.target.closest('[data-vai]'); if (b) { F.m = b.dataset.vai; F.w = ''; disegna(); $('mete').scrollIntoView(); } };
+let tutteLeMete = false;
+function disegna() {
+  visibili = D.offerte.filter((o) => nelPeriodo(o) && (!F.da || o.da === F.da)); tutteLeMete = false; disegnaChips();
+  const n = gruppi(visibili).size;
+  $('mappaTesto').textContent = `${visibili.length === 1 ? 'Un volo' : `${visibili.length} voli`}, ${n === 1 ? 'una città' : `${n} città`}. Tocca una destinazione per seguirne la rotta.`;
+  disegnaMappa(); disegnaMete(); disegnaScatter(); disegnaGriglie();
+}
+
+/* ---- Carta d'imbarco ---- */
+const foglio = $('foglio');
+function apri(id) {
+  const o = perId.get(id); if (!o) return;
+  const l = D.offerte.filter((x) => x.a === o.a).sort((a, b) => a.andata.partenza.localeCompare(b.andata.partenza) || a.totale - b.totale), st = D.storico[id] || [], pos = foglio.querySelector('.elenco')?.scrollTop || 0;
+  foglio.innerHTML = `<button class="chiudi" aria-label="Chiudi">✕</button><div class="foglio"><div class="pass" style="${cielo(o.andata.partenza)}"><div><p>${esc(o.paese)}</p><h3>${esc(o.citta)}</h3></div><div class="codici"><span class="big">${o.da}</span><svg viewBox="0 0 160 46" aria-hidden="true"><path id="pr" d="M4 40Q80-18 156 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 5"/><path d="M13 0 3-3-3-12h-3l3 9-8 1-3-4h-2l2 6-2 6h2l3-4 8 1-3 9h3l6-9z" fill="#fff" ${FERMO ? 'transform="translate(80 11)"' : ''}>${FERMO ? '' : '<animateMotion dur="3s" repeatCount="indefinite" rotate="auto" path="M4 40Q80-18 156 40"/>'}</path></svg><span class="big">${o.a}</span></div>
+    <div class="tratte">${[['Andata', o.andata], ['Ritorno', o.ritorno]].map(([n, t]) => `<div><small>${n}, ${G(t.partenza)}</small><b>${ora(t.partenza)} → ${ora(t.arrivo)}</b><span>${t.da} ${t.a}, volo ${esc(t.volo)}</span><span>${eur(t.prezzo)}</span></div>`).join('')}</div>
+    <div class="pie"><span class="big">${eur(o.totale)}</span><p>${o.ore} ore a destinazione<br>${st.length > 1 ? `minimo visto ${eur(Math.min(...st.map((x) => x.prezzo)))}` : '1 adulto, borsa piccola'}${o.visto ? `<br>visto ${quandoLetto(o.visto)}` : ''}</p></div></div>
+    <div class="date"><h3>${l.length === 1 ? 'Unica data' : `${l.length} date per ${esc(corta(o.citta))}`}</h3><div class="elenco">${l.map((x) => `<button class="data" data-apri="${x.id}" aria-pressed="${x === o}"><span>${G(x.andata.partenza)} → ${G(x.ritorno.partenza)}<small>da ${CASA[x.da]}, ${x.ore} ore</small></span><b>${eur(x.totale)}</b></button>`).join('')}</div><button class="btn blu" data-copia>Copia i dettagli</button></div></div>`;
+  foglio.querySelector('.elenco').scrollTop = pos; foglio.dataset.id = id;
+  if (!foglio.open) foglio.showModal(); else foglio.querySelector('.data[aria-pressed=true]').focus({ preventScroll: true });
+}
+foglio.addEventListener('click', async (e) => {
+  if (e.target === foglio || e.target.closest('.chiudi')) return foglio.close();
+  const b = e.target.closest('[data-copia]'); if (!b) return;
+  const o = perId.get(foglio.dataset.id), r = (n, t) => `${n}: ${quando(t.partenza)} ${t.da}-${t.a}, Ryanair ${t.volo}, ${eur(t.prezzo)}`;
+  try { await navigator.clipboard.writeText(`${o.citta}, ${eur(o.totale)} andata e ritorno\n${r('Andata', o.andata)}\n${r('Ritorno', o.ritorno)}`); b.textContent = 'Copiato'; } catch { b.textContent = 'Copia non riuscita in questo pannello'; }
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-apri]'); if (b) { $('tip').hidden = true; apri(b.dataset.apri); } });
+$('scatter').addEventListener('keydown', (e) => { const b = e.target.closest('[data-apri]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); apri(b.dataset.apri); } });
+$('sorpresa').addEventListener('click', (e) => {
+  const b = e.currentTarget, c = [...gruppi(D.offerte).values()].map((l) => [...l].sort(economico)[0]), o = c[Math.floor(Math.random() * c.length)];
+  if (FERMO) return apri(o.id);
+  b.disabled = true; let n = 0; const t = setInterval(() => { b.textContent = corta(c[(n * 7 + 3) % c.length].citta); if (++n > 9) { clearInterval(t); b.textContent = 'Sorprendimi'; b.disabled = false; apri(o.id); } }, 85);
+});
+
+/* ---- Compagnie diverse ---- */
+$('codici').innerHTML = [...gruppi(D.offerte)].map(([k, l]) => `<option value="${k}">${esc(l[0].citta)}</option>`).join('');
+let manuali = []; try { manuali = JSON.parse(localStorage.getItem('voli-manuali')) || []; } catch {}
+const salva = () => { try { localStorage.setItem('voli-manuali', JSON.stringify(manuali)); } catch {} disegnaManuali(); };
+function resto() {
+  const f = $('form'), p = Math.min(D.budget, Math.max(0, parseFloat(f.prezzo.value) || 0));
+  $('restoA').textContent = `Per ${f.verso.value === 'andata' ? 'il ritorno' : "l'andata"} ti restano`; $('restoN').textContent = eur(D.budget - p); $('restoB').style.width = p / D.budget * 100 + '%'; $('restoC').textContent = p ? `${eur(p)} già usati su ${D.budget} €` : `Inserisci un prezzo: il totale non deve superare ${D.budget} €`;
+}
+function disegnaManuali() {
+  resto();
+  $('manuali').innerHTML = manuali.map((x, i) => `<div class="rigo"><span class="big">${eur(x.prezzo)}</span><span>${esc(x.compagnia)}<small>${x.verso === 'andata' ? `${CASA[x.casa]} → ${esc(x.meta)}` : `${esc(x.meta)} → ${CASA[x.casa]}`}</small></span><span>${quando(x.quando)}<small>${x.verso}</small></span><button data-i="${i}">Elimina</button></div>`).join('');
+  const pool = { andata: new Map(), ritorno: new Map() }, metti = (v, x) => pool[v].set([x.compagnia, x.casa, x.meta, x.quando].join(), x);
+  for (const o of D.offerte) { metti('andata', { compagnia: 'Ryanair', casa: o.andata.da, meta: o.a, quando: o.andata.partenza, prezzo: o.andata.prezzo }); metti('ritorno', { compagnia: 'Ryanair', casa: o.ritorno.a, meta: o.a, quando: o.ritorno.partenza, prezzo: o.ritorno.prezzo }); }
+  manuali.forEach((x) => metti(x.verso, { ...x, mano: true }));
+  const c = []; for (const a of pool.andata.values()) for (const r of pool.ritorno.values()) { const t = Math.round((a.prezzo + r.prezzo) * 100) / 100; if ((a.mano || r.mano) && a.meta === r.meta && t <= D.budget && valida(a.quando, r.quando)) c.push({ a, r, t }); }
+  c.sort((x, y) => x.t - y.t);
+  const t = (x, s) => `<span>${quando(x.quando)}<small>${esc(x.compagnia)}, ${s}, ${eur(x.prezzo)}</small></span>`;
+  $('miste').innerHTML = !manuali.length ? '' : c.length ? `<h3 style="font-size:26px;margin-top:36px">${c.length === 1 ? 'Una combinazione' : `${c.length} combinazioni`} entro ${D.budget} €</h3><p class="lead" style="font-size:15px;margin-top:6px">Sono prenotazioni separate: se una compagnia cancella, l'altra non è tenuta a rimborsarti.</p><div class="righe">${c.map((x) => `<div class="rigo"><span class="big">${eur(x.t)}</span>${t(x.a, `${CASA[x.a.casa]} → ${esc(x.a.meta)}`)}${t(x.r, `${esc(x.r.meta)} → ${CASA[x.r.casa]}`)}</div>`).join('')}</div>` : `<p class="lead">Nessuna combinazione entro ${D.budget} € nei tuoi giorni e orari, per ora.</p>`;
+}
+$('form').addEventListener('input', resto);
+$('form').addEventListener('submit', (e) => { e.preventDefault(); const x = Object.fromEntries(new FormData(e.target)); manuali.push({ ...x, compagnia: x.compagnia.trim(), meta: x.meta.toUpperCase(), prezzo: +x.prezzo }); e.target.reset(); salva(); });
+$('manuali').addEventListener('click', (e) => { const i = e.target.dataset.i; if (i !== undefined) { manuali.splice(+i, 1); salva(); } });
+
+/* ---- Suggerimenti, stato ---- */
+const tip = $('tip'), mostra = (r, x, y) => { tip.textContent = r.dataset.tip; tip.hidden = false; tip.style.left = Math.max(8, Math.min(x + 16, innerWidth - tip.offsetWidth - 8)) + 'px'; tip.style.top = Math.min(y + 16, innerHeight - tip.offsetHeight - 8) + 'px'; };
+document.addEventListener('pointermove', (e) => { const r = e.target.closest?.('[data-tip]'); if (r && e.pointerType !== 'touch') mostra(r, e.clientX, e.clientY); else tip.hidden = true; });
+document.addEventListener('focusin', (e) => { const r = e.target.closest('[data-tip]'); if (r && r.matches(':focus-visible')) { const b = r.getBoundingClientRect(); mostra(r, b.right, b.bottom); } else tip.hidden = true; });
+(() => {
+  const n = [], ore = (Date.now() - Date.parse(D.aggiornato)) / 36e5;
+  if (D.inCorso && ore < 1) n.push(`Ricerca in corso: ${D.ricerche} controlli su ${D.ricercheTotali}. Ricarica tra qualche minuto.`);
+  if (D.bloccato) n.push('Il sito ha bloccato il bot, che si è fermato.');
+  if (D.errori.length) n.push(`${D.errori.length} ricerche non riuscite: alcune offerte possono mancare o essere vecchie.`);
+  if (ore > 24) n.push(`Questi prezzi sono stati letti ${quandoLetto(D.aggiornato)}: potrebbero essere cambiati, ricontrollali su Ryanair.`);
+  if (n.length) $('avvisi').innerHTML = `<p class="avviso">${n.join(' ')}</p>`;
+  $('piede').textContent = `${D.aggiornato ? `Prezzi Ryanair letti il ${new Date(D.aggiornato).toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' })}. ` : ''}Possono cambiare in ogni momento: ricontrollali sul sito prima di prenotare. Pagina per uso personale.`;
+})();
+disegna(); disegnaManuali();
+</script>
+<script>
+/* ---- Scena 3D: mare di nuvole e aereo, WebGL senza librerie ---- */
+let congela = null; // secondi: ferma la scena su un istante (solo per i controlli)
+const scena = (() => { try { return creaScena(); } catch (e) { console.error(e); $('hero').classList.add('senza3d'); decolla(); return null; } })();
+function creaScena() {
+  const hero = $('hero'), cA = $('glCielo'), cB = $('glAereo'), TAN = .62, TEL = matchMedia('(pointer:coarse)').matches || innerWidth < 600;
+  const opz = { alpha: true, antialias: true, powerPreference: 'high-performance' };
+  const A = cA.getContext('webgl', { ...opz, alpha: false, antialias: false }), B = cB.getContext('webgl', opz);
+  if (!A || !B) { hero.classList.add('senza3d'); decolla(); return null; }
+  const prog = (g, v, f) => {
+    const p = g.createProgram();
+    for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); }
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+    const u = {}; for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) { const n = g.getActiveUniform(p, i).name; u[n] = g.getUniformLocation(p, n); }
+    return { p, u };
+  };
+  const FC = `precision highp float;uniform vec2 R,M;uniform float Y,W;uniform sampler2D N;const vec3 S=vec3(.2863,.0525,-.9567);
+  float n3(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 u=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 r=texture2D(N,(u+.5)/256.).yx;return mix(r.x,r.y,f.z);}
+  float forma(vec3 p,bool fine){vec3 q=vec3(p.x+W*.86,p.y*1.25,p.z-W*.5).xzy*.8;float f=.52*n3(q);q=q*2.03+3.1;f+=.26*n3(q);q=q*2.04+1.7;f+=.13*n3(q);if(fine){q=q*2.1;f+=.07*n3(q);}else f+=.035;
+    float g=n3(vec3(p.xz*.16+vec2(W*.1376,-W*.08),4.5));return -.42-p.y+2.1*(f-.46)+(g-.5)*1.1;}
+  vec3 cielo(vec3 d){float h=max(d.y,0.),s=max(dot(d,S),0.);vec3 c=mix(vec3(1.,.56,.34),vec3(.74,.30,.42),smoothstep(0.,.13,h));c=mix(c,vec3(.27,.17,.42),smoothstep(.08,.33,h));c=mix(c,vec3(.045,.06,.19),smoothstep(.25,.78,h));
+    return c+vec3(1.,.28,.2)*.36*pow(s,9.)+vec3(1.,.40,.34)*.44*pow(s,70.);}
+  float ha(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;vec3 d=normalize(vec3(u.x*.62+M.x*.05+(R.x<R.y?.17:0.),u.y*.62+.10+M.y*.03,-1.)),o=vec3(M.x*.12,Y,0.),c=cielo(d)+vec3(1.,.9,.75)*smoothstep(.9986,.9991,dot(d,S));
+    vec2 st=floor(d.xy/-d.z*210.);float k=ha(st);if(k>.9965)c+=vec3(.85,.88,1.)*smoothstep(.34,.75,d.y)*(k-.9965)*230.*smoothstep(.5,.1,length(fract(d.xy/-d.z*210.)-.5));
+    float t=0.;bool via=true;if(o.y>1.){if(d.y>=-.002)via=false;else t=(o.y-1.)/-d.y;}
+    vec4 a=vec4(0.);if(via){t+=ha(gl_FragCoord.xy)*.09*(1.+t*.5);for(int i=0;i<${TEL ? 46 : 64};i++){if(a.a>.985||t>42.)break;vec3 p=o+d*t;if(p.y>1.05&&d.y>0.)break;float e=clamp(forma(p,t<9.),0.,1.);
+      if(e>.01){float l=clamp((e-clamp(forma(p+S*.42+vec3(0.,.16,0.),false),0.,1.))*1.9,0.,1.);vec3 q=vec3(.52,.38,.60)*(.72+.55*smoothstep(-1.,.6,p.y))+vec3(1.05,.52,.30)*l*1.15;q*=mix(vec3(1.12,1.04,1.04),vec3(.42,.33,.50),e);
+        q=mix(q,cielo(normalize(vec3(d.x,.012,d.z))),1.-exp(-.0026*t*t));float w=clamp(e*(.34+.05*t),0.,1.);a+=vec4(q*w,w)*(1.-a.a);}
+      t+=max(${TEL ? '.11,.07' : '.085,.052'}*t)*(e<.01?1.35:1.);}}
+    c=clamp(c*(1.-a.a)+a.rgb,0.,1.);c=c*c*(3.-2.*c)*.28+c*.74;c+=(ha(gl_FragCoord.xy+W)-.5)/160.;gl_FragColor=vec4(c,1.);}`;
+  const pc = prog(A, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', FC);
+  A.bindBuffer(A.ARRAY_BUFFER, A.createBuffer()); A.bufferData(A.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), A.STATIC_DRAW);
+  A.enableVertexAttribArray(A.getAttribLocation(pc.p, 'a')); A.vertexAttribPointer(A.getAttribLocation(pc.p, 'a'), 2, A.FLOAT, false, 0, 0); A.useProgram(pc.p);
+  const px = new Uint8Array(256 * 256 * 4); let sm = 7; const caso = () => (sm = (sm * 16807) % 2147483647) & 255;
+  for (let i = 0; i < 65536; i++) px[i * 4] = caso();
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = (y * 256 + x) * 4; px[i + 1] = px[(((y - 17) & 255) * 256 + ((x - 37) & 255)) * 4]; px[i + 3] = 255; }
+  A.bindTexture(A.TEXTURE_2D, A.createTexture()); A.texImage2D(A.TEXTURE_2D, 0, A.RGBA, 256, 256, 0, A.RGBA, A.UNSIGNED_BYTE, px); A.texParameteri(A.TEXTURE_2D, A.TEXTURE_MIN_FILTER, A.LINEAR); A.texParameteri(A.TEXTURE_2D, A.TEXTURE_MAG_FILTER, A.LINEAR);
+
+  /* Modello dell'aereo, costruito per sezioni. Muso verso -z. */
+  const P = [], C = [], I = [], BIANCO = [.93, .92, .95], ALI = [.72, .73, .8], CORALLO = [1, .36, .2], BUIO = [.05, .05, .09];
+  const anelli = (righe, chiuso) => { const n = righe[0].length, b = P.length / 3 - righe.length * n; for (let i = 0; i < righe.length - 1; i++) for (let j = 0; j < (chiuso ? n : n - 1); j++) { const a = b + i * n + j, c = b + i * n + (j + 1) % n; I.push(a, c, a + n, c, c + n, a + n); } };
+  const tornio = (prof, col, ox = 0, oy = 0, seg = 36) => { const r = prof.map(([z, q, y = 0]) => Array.from({ length: seg }, (_, i) => { const t = i / seg * 6.28319; return [ox + Math.cos(t) * q, oy + y + Math.sin(t) * q, z]; })); r.flat().forEach((v) => { P.push(...v); C.push(...col); }); anelli(r, true); };
+  const spessore = (c) => 5 * (.2969 * Math.sqrt(c) - .126 * c - .3516 * c * c + .2843 * c ** 3 - .1036 * c ** 4), corde = [1, .75, .5, .3, .15, .06, .015, 0];
+  const ala = (sez, col) => { const r = sez.map(([x, y, z, ch, th, v = [0, 1, 0]]) => [...corde.map((c) => [c, 1]), ...corde.slice(0, -1).reverse().map((c) => [c, -1])].map(([c, s]) => { const t = spessore(c) * th * ch * s; return [x + v[0] * t, y + v[1] * t, z + c * ch]; })); r.flat().forEach((v) => { P.push(...v); C.push(...col); }); anelli(r, true); };
+  const X = [1, 0, 0];
+  tornio([[-1.7, .001, -.04], [-1.69, .026, -.04], [-1.66, .052, -.037], [-1.6, .084, -.03], [-1.5, .12, -.018], [-1.36, .15, -.006], [-1.18, .167, 0], [-1, .17, 0], [-.4, .17, 0], [.2, .17, 0], [.72, .17, 0], [.95, .162, .008], [1.15, .142, .026], [1.35, .11, .054], [1.55, .068, .086], [1.7, .03, .108], [1.72, .001, .11]], BIANCO);
+  for (const s of [1, -1]) {
+    ala([[s * .08, -.085, -.34, .86, .12], [s * .3, -.07, -.18, .68, .11], [s * .62, -.045, .06, .43, .1], [s * 1.1, 0, .32, .3, .095], [s * 1.6, .05, .6, .18, .09], [s * 1.68, .075, .655, .15, .08, [-s * .7, .7, 0]], [s * 1.73, .16, .73, .11, .08, [-s, .1, 0]], [s * 1.765, .31, .84, .055, .08, [-s, 0, 0]]], ALI);
+    ala([[s * .03, .1, 1.26, .36, .1], [s * .62, .155, 1.58, .16, .09]], ALI);
+    tornio([[-.3, .076], [-.315, .084], [-.3, .092], [-.2, .101], [-.02, .1], [.12, .082], [.24, .056], [.25, .001]], BIANCO, s * .56, -.185, 28);
+    tornio([[-.27, .001], [-.27, .078]], BUIO, s * .56, -.185, 28);
+    ala([[s * .56, -.12, -.14, .42, .07, X], [s * .56, -.035, .03, .34, .07, X]], ALI);
+  }
+  ala([[0, .1, .98, .62, .09, X], [0, .3, 1.18, .46, .085, X], [0, .72, 1.52, .25, .08, X]], CORALLO);
+  const nv = P.length / 3, Nn = new Float32Array(nv * 3);
+  for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], e = [0, 1, 2].map((k) => P[b + k] - P[a + k]), f = [0, 1, 2].map((k) => P[c + k] - P[a + k]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (const v of [a, b, c]) for (let k = 0; k < 3; k++) Nn[v + k] += n[k]; }
+  const pa = prog(B, `attribute vec3 a,n,c;uniform mat4 V,P;varying vec3 o,w,m,k;void main(){o=a;k=c;vec4 q=V*vec4(a,1.);w=q.xyz;m=mat3(V)*n;gl_Position=P*q;}`,
+    `precision highp float;uniform float Z;varying vec3 o,w,m,k;void main(){float fin=0.,cab=0.;vec3 n=normalize(m),v=normalize(-w);if(dot(n,v)<0.)n=-n;vec3 b=k;float lucido=.35;bool fus=abs(o.x)<.172&&b.r>.9&&b.g>.8;
+    if(fus){float cod=smoothstep(.985,.995,o.z-o.y*.9);b=mix(b,vec3(1.,.36,.2),cod);b=mix(b,vec3(.36,.36,.5),smoothstep(-.088,-.094,o.y));
+      float f=fract(o.z*19.);fin=step(.3,f)*step(f,.7)*step(abs(o.y-.038),.0155)*step(-1.22,o.z)*step(o.z,.98)*step(.12,abs(o.x));b=mix(b,vec3(.07,.08,.16),fin);
+      cab=step(.028,o.y)*step(o.y,.074)*step(-1.585,o.z)*step(o.z,-1.43+abs(o.x)*.35)*step(.006,abs(o.x))*step(.004,abs(abs(o.x)-.074));b=mix(b,vec3(.04,.05,.1),cab);lucido+=.6*(fin+cab);}
+    vec3 BL=vec3(.02,.13,.52),GI=vec3(1.,.76,.05),r=k;if(k.r>.95&&k.g<.5)r=abs(o.z-1.36-(o.y-.42)*.75)<.06?GI:BL;else if(fus){float y=o.y-.13*smoothstep(.5,1.3,o.z);r=mix(r,GI,step(y,-.03));r=mix(r,BL,step(y,-.055));r=mix(r,vec3(.05,.06,.14),fin);r=mix(r,vec3(.04,.05,.1),cab);}else if(abs(o.x)>1.66||k.r>.9)r=BL;
+    b=mix(b,r,step(o.z,mix(-1.9,1.9,Z)));
+    vec3 L=normalize(vec3(.3,.055,-1.)),F=normalize(vec3(-.55,.62,.56));float su=n.y*.5+.5;vec3 luce=mix(vec3(.60,.34,.40),vec3(.42,.42,.66),su)+vec3(.80,.70,.74)*max(dot(n,F),0.)+vec3(1.5,.72,.36)*max(dot(n,L)+.15,0.);
+    vec3 c=b*luce;float fr=pow(1.-max(dot(n,v),0.),3.);c+=vec3(1.,.55,.32)*fr*(.35+.5*max(dot(n,L)+.4,0.));c+=vec3(1.,.86,.76)*lucido*pow(max(dot(reflect(-F,n),v),0.),42.);c+=vec3(1.,.7,.4)*lucido*pow(max(dot(reflect(-L,n),v),0.),24.);
+    c=mix(c,b,.38*step(o.z,mix(-1.9,1.9,Z)));gl_FragColor=vec4(c,1.);}`);
+  const ps = prog(B, 'attribute vec4 s;uniform mat4 V,P;varying vec2 q;void main(){q=s.zw;gl_Position=P*V*vec4(s.x,-.17,s.y,1.);}', 'precision highp float;varying vec2 q;uniform float F;void main(){float l=q.y,a=pow(max(1.-q.x*q.x,0.),1.5)*smoothstep(0.,.05,l)*pow(1.-l,1.6)*.6*F;gl_FragColor=vec4(vec3(1.,.87,.82)*a,a);}');
+  const buf = (d, t = B.ARRAY_BUFFER) => { const b = B.createBuffer(); B.bindBuffer(t, b); B.bufferData(t, d, B.STATIC_DRAW); return b; };
+  const bp = buf(new Float32Array(P)), bn = buf(Nn), bc = buf(new Float32Array(C)), bi = buf(new Uint16Array(I), B.ELEMENT_ARRAY_BUFFER), sc = [];
+  for (const s of [.56, -.56]) { const v = (z, l, e) => [s + e * (.035 + l * .2), z, e, l]; sc.push(...v(.2, 0, -1), ...v(.2, 0, 1), ...v(11, 1, -1), ...v(.2, 0, 1), ...v(11, 1, 1), ...v(11, 1, -1)); }
+  const bs = buf(new Float32Array(sc)); B.enable(B.DEPTH_TEST); B.clearColor(0, 0, 0, 0);
+  const lega = (p, n, b, k) => { const l = B.getAttribLocation(p, n); B.bindBuffer(B.ARRAY_BUFFER, b); B.enableVertexAttribArray(l); B.vertexAttribPointer(l, k, B.FLOAT, false, 0, 0); };
+  const posa = ([x, y, z], yaw, bec, rol) => { const a = -yaw, c = Math.cos(a), s = Math.sin(a), d = Math.cos(bec), e = Math.sin(bec), f = Math.cos(rol), g = Math.sin(rol); return new Float32Array([c * f + s * e * g, d * g, -s * f + c * e * g, 0, -c * g + s * e * f, d * f, s * g + c * e * f, 0, s * d, -e, c * d, 0, x, y, z, 1]); };
+
+  let w = 1, h = 1, q = TEL ? .55 : .32, rullo = 2.3, adesso = 0, salta = false, pari = false, fermo = false, primaDi = 0, qPrima = 1, t0 = 0, corsa = 0, pronta = 0, calmi = 0, attesa = 0, prec = 0, vivo = true, giri = 0, somma = 0; const avvio = [], mouse = [0, 0], mira = [0, 0];
+  const misura = () => { w = hero.clientWidth; h = hero.clientHeight; const lim = Math.min(1, Math.max(Math.sqrt(70000 / (w * h)), Math.min(q, Math.sqrt(330000 * (q / .55) ** 2 / (w * h))))); cA.width = Math.max(2, w * lim); cA.height = Math.max(2, h * lim); const d = Math.min(devicePixelRatio || 1, 2); cB.width = w * d; cB.height = h * d; };
+  const freno = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3.4, mix = (a, b, k) => a + (b - a) * k, dolce = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+  function quadro(t) {
+    adesso = t; const sc = Math.min(1.2, scrollY / h), as = w / h, ALTO = as < .7, k = freno((t - .12) / 1.85), su = freno(t / 1.6);
+    for (let i = 0; i < 2; i++) mouse[i] += (mira[i] - mouse[i]) * .05;
+    if (!salta || (pari = !pari)) { A.viewport(0, 0, cA.width, cA.height); A.uniform2f(pc.u.R, cA.width, cA.height); A.uniform2f(pc.u.M, mouse[0], mouse[1]); A.uniform1f(pc.u.Y, mix(-.55, 1.28, su) - sc * 1.75); A.uniform1f(pc.u.W, corsa); A.drawArrays(A.TRIANGLES, 0, 3); }
+    const z = -Math.max(4.5, (ALTO ? 3.35 : 4.1) / (2 * TAN * as)), fin = [as > 1.1 ? .40 * as * TAN * -z : ALTO ? .22 : .1, as > 1.1 ? -.02 * -z : ALTO ? .25 * TAN * -z : -.03 * -z, z], a = [-4.4, 1.5, 1.1], b = [-.9, .1, -1.15];
+    const pos = [0, 1, 2].map((i) => (1 - k) ** 2 * a[i] + 2 * k * (1 - k) * b[i] + k * k * fin[i]);
+    const calma = freno((t - 1) / 2); pos[1] += Math.sin(t * .9) * .045 * calma + sc * 1.6; pos[0] += sc * 4 + mouse[0] * .12 * calma; pos[2] -= sc * 3;
+    const V = posa(pos, mix(.62, 1.12, k) + mouse[0] * .07, mix(-.04, .075, k) + Math.sin(t * .7) * .012 + mouse[1] * .05, -mix(.62, .17, k) - Math.sin(t * .55) * .03 * calma - mouse[0] * .08 + 6.28319 * dolce((t - rullo) / 1.25));
+    const f = 1 / TAN, Pm = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -1.002, -1, 0, 0, -.1, 0]);
+    B.viewport(0, 0, cB.width, cB.height); B.clear(B.COLOR_BUFFER_BIT | B.DEPTH_BUFFER_BIT);
+    if (t > .05) {
+      B.useProgram(pa.p); B.disable(B.BLEND); B.depthMask(true); lega(pa.p, 'a', bp, 3); lega(pa.p, 'n', bn, 3); lega(pa.p, 'c', bc, 3); B.uniformMatrix4fv(pa.u.V, false, V); B.uniformMatrix4fv(pa.u.P, false, Pm); B.uniform1f(pa.u.Z, dolce((t - 2.35) / 1.1)); B.bindBuffer(B.ELEMENT_ARRAY_BUFFER, bi); B.drawElements(B.TRIANGLES, I.length, B.UNSIGNED_SHORT, 0);
+      for (const n of ['n', 'c']) B.disableVertexAttribArray(B.getAttribLocation(pa.p, n));
+      B.useProgram(ps.p); B.enable(B.BLEND); B.blendFunc(B.ONE, B.ONE_MINUS_SRC_ALPHA); B.depthMask(false); lega(ps.p, 's', bs, 4); B.uniformMatrix4fv(ps.u.V, false, V); B.uniformMatrix4fv(ps.u.P, false, Pm); B.uniform1f(ps.u.F, .25 + .75 * k); B.drawArrays(B.TRIANGLES, 0, 12);
+    }
+  }
+  function ciclo(ms) {
+    requestAnimationFrame(ciclo);
+    if (!vivo && congela === null) { prec = 0; return; }
+    // Prima prepara la scheda video a schermo coperto, poi parte l'intro: così non si blocca.
+    if (!t0) {
+      if (!pronta) { pronta = ms; quadro(1); A.finish(); B.finish(); const z = new Uint8Array(4); A.readPixels(0, 0, 1, 1, A.RGBA, A.UNSIGNED_BYTE, z); B.readPixels(0, 0, 1, 1, B.RGBA, B.UNSIGNED_BYTE, z); prec = 0; return; }
+      quadro(0); calmi = prec && ms - prec < 40 ? calmi + 1 : 0; prec = ms;
+      if (calmi < 3 && ms - pronta < 1500) return;
+      t0 = ms; attesa = ms; decolla();
+    }
+    if (prec && ms - t0 < 2000) avvio.push(ms - prec); const dt = prec ? Math.min(.05, (ms - prec) / 1000) : .016; prec = ms;
+    const t = congela ?? (ms - t0) / 1000; corsa += congela === null ? dt * (.22 + 5.5 * Math.max(0, 1 - t / 1.7) ** 2) : 0;
+    if (FERMO) { if (giri++ < 2 || Math.abs(scrollY - (ciclo.y ?? -1)) > 1) { ciclo.y = scrollY; corsa = 3; quadro(9); } return; }
+    quadro(t);
+    // Se il dispositivo fatica alleggerisce le nuvole; se non serve (es. risparmio energetico a 30 fps) torna indietro.
+    if (congela === null && t > .3 && !fermo) {
+      somma += ms - (ciclo.ms ?? ms);
+      if (++giri === 24) {
+        const m = somma / giri; giri = 0; somma = 0;
+        if (primaDi && m > primaDi * .88) { if (q < qPrima) { q = qPrima; misura(); } else salta = false; fermo = true; }
+        else if (m > 23) { primaDi = m; qPrima = q; if (TEL && !salta) salta = true; else if (q > .2) { q *= .72; misura(); } else fermo = true; }
+        else primaDi = 0;
+      }
+    }
+    ciclo.ms = ms;
+  }
+  new IntersectionObserver(([e]) => { vivo = e.isIntersecting; }).observe(hero);
+  new ResizeObserver(() => { misura(); giri = 0; }).observe(hero);
+  hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mira[0] = e.clientX / w * 2 - 1; mira[1] = 1 - e.clientY / h * 2; });
+  for (const c of [cA, cB]) c.addEventListener('webglcontextlost', () => hero.classList.add('senza3d'));
+  misura(); requestAnimationFrame(ciclo);
+  return { quadro, rulla: () => { rullo = adesso + .25; }, stato: () => ({ q, introFps: Math.round(1000 * avvio.length / avvio.reduce((a, b) => a + b, 0)), attesa: Math.round(attesa), introPeggiore: Math.round(Math.max(...avvio)), cielo: [cA.width, cA.height], aereo: [cB.width, cB.height], errore: A.getError() || B.getError() }) };
+}
+</script>
+</body>
+</html>
