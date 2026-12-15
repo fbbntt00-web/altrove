@@ -130,7 +130,7 @@ dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-hei
   .scelte { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin-inline:-20px; padding:4px 20px; gap:10px; width:auto; } .scelta { flex:0 0 min(70%,280px); scroll-snap-align:center; } .griglia { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .fondo .su { margin-bottom:20px; } .parola { top:11vh; } .saluto { font-size:15px; white-space:nowrap; } .mappa,.bento,.coppia,.foglio { grid-template-columns:minmax(0,1fr); } .info { min-height:0; } .info .big { font-size:44px; }
   .barra .wrap { flex-direction:column; align-items:stretch; gap:8px; } html { scroll-padding-top:120px; } .chips { flex:none; } .seg { align-self:start; } .box { padding:22px 16px; } .pass { min-height:0; } .elenco { max-height:none; } .rigo { grid-template-columns:1fr 1fr; } .chiudi { position:fixed; top:20px; right:24px; }
 }
-@media (max-aspect-ratio:7/10) { .parola { top:15.5svh; font-size:23.5vw; } .saluto { top:calc(22px + env(safe-area-inset-top)); } }
+@media (max-aspect-ratio:7/10) { .parola { top:calc(env(safe-area-inset-top) + 7svh); font-size:23.5vw; } .saluto { top:calc(18px + env(safe-area-inset-top)); } }
 /* Telefono: via sfocature e filtri, che su Safari rendono tutto scattoso */
 @media (pointer:coarse),(max-width:580px) { .scelta { backdrop-filter:none; background:#251743d9; } .barra { backdrop-filter:none; background:var(--page); box-shadow:0 1px 0 var(--line); } dialog::backdrop { backdrop-filter:none; background:#05071ac7; } .nubi { filter:none; opacity:.3; } .tendina { transition:none; } .intro .parola span { animation-name:letteraT; } .scelta:hover,.btn:hover { transform:none; } .btn:active,.scelta:active,.meta:active { transform:scale(.97); } button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; } }
 @keyframes letteraT { from { opacity:0; transform:translateY(.35em) scale(1.3); } 45% { opacity:1; } to { opacity:1; transform:none; } }
@@ -192,7 +192,6 @@ dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-hei
 /* Telefono: niente animazioni legate allo scorrimento e cielo spostato dal browser, non ricalcolato */
 @media (pointer:coarse),(max-width:599px) {
   .sorgi,.tendina { animation:none !important; }
-  #glCielo { translate:0 calc(var(--giu,0) * -14vh); } #glAereo { translate:calc(var(--giu,0) * 70vw) calc(var(--giu,0) * -38vh); }
 }
 @media (max-width:580px) { .meta { border-radius:24px; } .oblo { width:min(112px,62%); } .nome,.sotto { padding-inline:15px; } .nome h3 { font-size:20px; overflow-wrap:anywhere; } .nome .big { font-size:26px; } .meta:not(.grande) .tempo span { font-size:10px; } .calore { font-size:11px; gap:3px; } .calore > span { font-size:10px; } .calore > span.w { white-space:normal; } .coppia form { grid-template-columns:minmax(0,1fr); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .velo { opacity:0; } html { scroll-behavior:auto; } }
@@ -332,7 +331,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) nasco
 addEventListener('pageshow', (e) => { if (e.persisted) riparti(); });
 function decolla() { $('hero').classList.add('via'); clearTimeout(decolla.t); decolla.t = setTimeout(() => $('hero').classList.remove('intro'), 5300); dispatchEvent(new Event('decollo')); }
 $('hero').addEventListener('pointerdown', () => $('hero').classList.remove('intro'));
-addEventListener('scroll', () => { const p = Math.min(1, scrollY / innerHeight); if (p < 1 || scrollY < innerHeight * 1.5) { $('hero').style.setProperty('--tuffo', Math.max(0, (p - .45) / .5).toFixed(3)); $('hero').style.setProperty('--giu', p.toFixed(3)); } }, { passive: true });
+const TOCCO = matchMedia('(pointer:coarse)').matches || innerWidth < 600;
+addEventListener('scroll', () => { if (TOCCO) return; const p = Math.min(1, scrollY / innerHeight); if (p < 1 || scrollY < innerHeight * 1.5) { $('hero').style.setProperty('--tuffo', Math.max(0, (p - .45) / .5).toFixed(3)); $('hero').style.setProperty('--giu', p.toFixed(3)); } }, { passive: true });
 
 
 /* ---- Filtri ---- */
@@ -546,7 +546,7 @@ function creaScena() {
   vec3 cielo(vec3 d){float h=max(d.y,0.),s=max(dot(d,S),0.);vec3 c=mix(vec3(1.,.56,.34),vec3(.74,.30,.42),smoothstep(0.,.13,h));c=mix(c,vec3(.27,.17,.42),smoothstep(.08,.33,h));c=mix(c,vec3(.045,.06,.19),smoothstep(.25,.78,h));
     return c+vec3(1.,.28,.2)*.36*pow(s,9.)+vec3(1.,.40,.34)*.44*pow(s,70.);}
   float ha(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-  void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;vec3 d=normalize(vec3(u.x*.62+M.x*.05+(R.x<R.y?.17:0.),u.y*.62+.10+M.y*.03,-1.)),o=vec3(M.x*.12,Y,0.),c=cielo(d)+vec3(1.,.9,.75)*smoothstep(.9986,.9991,dot(d,S));
+  void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;vec3 d=normalize(vec3(u.x*.62+M.x*.05+(R.x<R.y?.17:0.),u.y*.62+(R.x<R.y?-0.05:.10)+M.y*.03,-1.)),o=vec3(M.x*.12,Y,0.),c=cielo(d)+vec3(1.,.9,.75)*smoothstep(.9986,.9991,dot(d,S));
     vec2 st=floor(d.xy/-d.z*210.);float k=ha(st);if(k>.9965)c+=vec3(.85,.88,1.)*smoothstep(.34,.75,d.y)*(k-.9965)*230.*smoothstep(.5,.1,length(fract(d.xy/-d.z*210.)-.5));
     float t=0.;bool via=true;if(o.y>1.){if(d.y>=-.002)via=false;else t=(o.y-1.)/-d.y;}
     vec4 a=vec4(0.);if(via){t+=ha(gl_FragCoord.xy)*.09*(1.+t*.5);for(int i=0;i<${TEL ? 46 : 64};i++){if(a.a>.985||t>42.)break;vec3 p=o+d*t;if(p.y>1.05&&d.y>0.)break;float e=clamp(forma(p,t<9.),0.,1.);
@@ -613,7 +613,7 @@ function creaScena() {
     adesso = t; const sc = TEL ? 0 : Math.min(1.2, scrollY / h), as = w / h, ALTO = as < .7, k = lento((t - .3) / 4.3), su = lento(t / 3.6);
     for (let i = 0; i < 2; i++) mouse[i] += (mira[i] - mouse[i]) * .05;
     if (!TEL || t < 5.8 || ridisegna) { ridisegna = false; A.viewport(0, 0, cA.width, cA.height); A.uniform2f(pc.u.R, cA.width, cA.height); A.uniform2f(pc.u.M, mouse[0], mouse[1]); A.uniform1f(pc.u.Y, mix(-.55, 1.28, su) - sc * 1.75); A.uniform1f(pc.u.W, corsa); A.drawArrays(A.TRIANGLES, 0, 3); }
-    const z = -Math.max(4.5, (ALTO ? 3.35 : 4.1) / (2 * TAN * as)), fin = [as > 1.1 ? .40 * as * TAN * -z : ALTO ? .22 : .1, as > 1.1 ? -.02 * -z : ALTO ? .25 * TAN * -z : -.03 * -z, z], a = [-4.4, 1.5, 1.1], b = [-.9, .1, -1.15];
+    const z = -Math.max(4.5, (ALTO ? 3.5 : 4.1) / (2 * TAN * as)), fin = [as > 1.1 ? .40 * as * TAN * -z : ALTO ? 0.12 : .1, as > 1.1 ? -.02 * -z : ALTO ? 0.16 * TAN * -z : -.03 * -z, z], a = [-4.4, 1.5, 1.1], b = [-.9, .1, -1.15];
     const pos = [0, 1, 2].map((i) => (1 - k) ** 2 * a[i] + 2 * k * (1 - k) * b[i] + k * k * fin[i]);
     const calma = freno((t - 3.6) / 2); pos[1] += Math.sin(t * .9) * .045 * calma + sc * 1.6; pos[0] += sc * 4 + mouse[0] * .12 * calma; pos[2] -= sc * 3;
     const V = posa(pos, mix(.62, 1.12, k) + mouse[0] * .07, mix(-.04, .075, k) + Math.sin(t * .7) * .012 + mouse[1] * .05, -mix(.62, .17, k) - Math.sin(t * .55) * .03 * calma - mouse[0] * .08);
@@ -638,7 +638,7 @@ function creaScena() {
     if (prec && ms - t0 < 5000) avvio.push(ms - prec); const dt = prec ? Math.min(.05, (ms - prec) / 1000) : .016; prec = ms;
     const t = congela ?? (ms - t0) / 1000; corsa += congela === null ? dt * (.22 + 2.7 * Math.max(0, 1 - t / 3.6) ** 2) : 0;
     if (FERMO) { if (giri++ < 2 || Math.abs(scrollY - (ciclo.y ?? -1)) > 1) { ciclo.y = scrollY; corsa = 3; quadro(9); } return; }
-    quadro(t);
+    if (!TEL || t < 6.2 || ridisegna) quadro(t);
     // Se il dispositivo fatica alleggerisce le nuvole; se non serve (es. risparmio energetico a 30 fps) torna indietro.
     if (congela === null && t > .3 && !fermo) {
       somma += ms - (ciclo.ms ?? ms);
