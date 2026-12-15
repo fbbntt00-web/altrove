@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#1d1a48">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Altrove">
-<title>Altrove, weekend entro 40 €</title><meta name="claude:search" content="Dashboard dei voli weekend da Milano, andata e ritorno entro 40 euro. Si apre con una scena 3D di un aereo al tramonto, poi mostra mappa delle rotte, mete come finestrini, grafici dei prezzi e carta d'imbarco. Si filtra per weekend e aeroporto. Flight deals, cerca voli economici.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="RyanFair">
+<title>RyanFair, weekend entro 40 €</title><meta name="claude:search" content="RyanFair: dashboard dei voli weekend da Milano, andata e ritorno entro 40 euro. Si apre con una scena 3D di un aereo al tramonto, poi mostra mappa delle rotte, mete come finestrini, grafici dei prezzi e carta d'imbarco. Si filtra per weekend e aeroporto. Flight deals, cerca voli economici.">
 <style>
 :root { color-scheme: only light; --page:#f5f5f7; --surface:#fff; --ink:#1d1d1f; --ink2:#66666b; --line:#dedee3; --blue:#0068d6; --dot:#257de0; --soft:#ebebef; --h1:#cce3fd; --h2:#84b9f3; --h3:#1b64be; }
 * { box-sizing:border-box; margin:0; }
@@ -27,8 +27,8 @@ section.wrap { padding-top:clamp(72px,10vw,120px); }
 .velo { position:absolute; inset:0; z-index:6; background:#f2c3b2; pointer-events:none; opacity:0; animation:velo 1.1s ease-out both paused; } .via .velo,.senza3d .velo { animation-play-state:running; }
 .tuffo { position:absolute; inset:0; z-index:5; background:var(--page); pointer-events:none; opacity:var(--tuffo,0); }
 .saluto { position:absolute; z-index:2; top:clamp(34px,6vh,60px); inset-inline:0; text-align:center; font-size:clamp(17px,1.7vw,22px); font-weight:500; padding-inline:20px; }
-.parola { position:absolute; z-index:2; top:clamp(64px,10.5vh,104px); inset-inline:0; display:flex; justify-content:center; font-size:min(25.5vw,44vh); letter-spacing:-.055em; line-height:1; font-weight:700; translate:0 calc(var(--giu,0)*18vh); }
-.parola span { display:inline-block; } .intro .parola span { will-change:transform,opacity,filter; }
+.parola { position:absolute; z-index:2; top:clamp(64px,10.5vh,104px); inset-inline:0; display:flex; justify-content:center; font-size:min(22.5vw,40vh); letter-spacing:-.05em; line-height:1; font-weight:700; translate:0 calc(var(--giu,0)*18vh); }
+.parola span { display:inline-block; } .parola .f { color:#f7cb1d; text-shadow:0 0 40px #f7cb1d55; } .intro .parola span { will-change:transform,opacity,filter; }
 .fondo { position:absolute; z-index:4; inset:auto 0 calc(24px + env(safe-area-inset-bottom)); } .fondo .su { margin-bottom:26px; text-shadow:0 1px 18px #2a123c99; } .fondo .btn { text-shadow:none; }
 .prezzo { font-size:clamp(30px,3.3vw,46px); } .prezzo span { white-space:nowrap; }
 .hero .lead { color:#fff; font-size:clamp(16px,1.5vw,19px); margin-top:8px; }
@@ -55,6 +55,9 @@ section.wrap { padding-top:clamp(72px,10vw,120px); }
 .mese { display:grid; grid-template-columns:92px 1fr; gap:4px 12px; align-items:center; width:100%; text-align:left; padding:9px 0; font-size:15px; min-height:44px; } .mese > span:last-child { grid-column:2; font-size:14px; color:var(--ink2); } .mese b { font-weight:600; } .asta { height:14px; border-radius:5px; background:var(--soft); overflow:hidden; } .asta i { display:block; height:100%; background:var(--dot); border-radius:0 4px 4px 0; } .mese:hover .asta i { background:var(--blue); } #mesi { margin-top:14px; }
 html:has(dialog[open]) { overflow:hidden; }
 @media (min-width:821px) { .box .calore { grid-auto-flow:column; grid-template-columns:auto; grid-template-rows:auto repeat(6,42px); grid-auto-columns:minmax(0,1fr); } .box .calore > span.w { white-space:normal; text-align:center; padding:0 2px 4px; align-self:end; } .box .calore > span:not(.w):not(.cella) br { display:none; } .box .calore > span:not(.w):not(.cella) { text-align:left; white-space:nowrap; padding-right:10px; } }
+
+/* Parti solo PC o solo telefono, barra in basso e foglio dei filtri (visibili solo sul telefono) */
+.solo-tel,.testaF,.etic,.fatto,.velino,.tabbar,.riassunto,.maniglia { display:none; }
 
 /* Barra filtri */
 .barra { position:sticky; top:0; z-index:20; padding-top:env(safe-area-inset-top); background:color-mix(in srgb,var(--page) 86%,transparent); backdrop-filter:blur(20px) saturate(1.6); }
@@ -127,12 +130,70 @@ dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-hei
   .scelte { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin-inline:-20px; padding:4px 20px; gap:10px; width:auto; } .scelta { flex:0 0 min(70%,280px); scroll-snap-align:center; } .griglia { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .fondo .su { margin-bottom:20px; } .parola { top:11vh; } .saluto { font-size:15px; white-space:nowrap; } .mappa,.bento,.coppia,.foglio { grid-template-columns:minmax(0,1fr); } .info { min-height:0; } .info .big { font-size:44px; }
   .barra .wrap { flex-direction:column; align-items:stretch; gap:8px; } html { scroll-padding-top:120px; } .chips { flex:none; } .seg { align-self:start; } .box { padding:22px 16px; } .pass { min-height:0; } .elenco { max-height:none; } .rigo { grid-template-columns:1fr 1fr; } .chiudi { position:fixed; top:20px; right:24px; }
 }
-@media (max-aspect-ratio:7/10) { .parola { top:15.5svh; font-size:29vw; } .saluto { top:calc(22px + env(safe-area-inset-top)); } }
+@media (max-aspect-ratio:7/10) { .parola { top:15.5svh; font-size:23.5vw; } .saluto { top:calc(22px + env(safe-area-inset-top)); } }
 /* Telefono: via sfocature e filtri, che su Safari rendono tutto scattoso */
 @media (pointer:coarse),(max-width:580px) { .scelta { backdrop-filter:none; background:#251743d9; } .barra { backdrop-filter:none; background:var(--page); box-shadow:0 1px 0 var(--line); } dialog::backdrop { backdrop-filter:none; background:#05071ac7; } .nubi { filter:none; opacity:.3; } .tendina { transition:none; } .intro .parola span { animation-name:letteraT; } .scelta:hover,.btn:hover { transform:none; } .btn:active,.scelta:active,.meta:active { transform:scale(.97); } button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; } }
 @keyframes letteraT { from { opacity:0; transform:translateY(.35em) scale(1.3); } 45% { opacity:1; } to { opacity:1; transform:none; } }
 @media (max-width:580px) { dialog { width:100%; max-width:100%; margin:auto 0 0; border-radius:28px 28px 0 0; max-height:93svh; } dialog[open] { animation:foglioSu .42s cubic-bezier(.2,.9,.25,1); } .date { padding-bottom:calc(24px + env(safe-area-inset-bottom)); } .chiudi { position:absolute; top:16px; right:16px; } .barra .wrap { padding-block:8px; gap:6px; } .chips { margin-inline:-20px; padding-inline:20px; } section.wrap { padding-top:64px; } .hero .lead { font-size:16px; } .azioni { margin-top:14px; } .fondo .su { margin-bottom:14px; } }
 @keyframes foglioSu { from { transform:translateY(100%); } }
+
+/* ===== Telefono: impaginazione da app ===== */
+@media (max-width:700px) {
+  .solo-pc { display:none !important; } .solo-tel { display:inline; }
+  html { scroll-padding-top:12px; } body { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  main { display:flex; flex-direction:column; } #mete { order:1; } #quando { order:2; } #rotte { order:3; } #miste-s { order:4; }
+  section.wrap { padding-top:52px; } h2 { font-size:32px; } .lead { font-size:16px; }
+
+  /* Barra in basso */
+  .tabbar { display:grid; grid-template-columns:repeat(4,1fr); position:fixed; inset:auto 10px calc(10px + env(safe-area-inset-bottom)); z-index:40; background:#1d1d1fe8; border-radius:24px; padding:6px; box-shadow:0 10px 30px #0004; transform:translateY(160%); transition:transform .45s cubic-bezier(.2,.9,.25,1); }
+  .dentro .tabbar { transform:none; }
+  .tabbar button { display:grid; justify-items:center; gap:2px; color:#ffffffa6; font-size:11px; font-weight:500; padding:7px 0 5px; border-radius:18px; position:relative; }
+  .tabbar svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tabbar [aria-current] { color:#fff; background:#ffffff1f; } .tabbar .attivo::after { content:""; position:absolute; top:6px; right:calc(50% - 17px); width:8px; height:8px; border-radius:50%; background:#f7cb1d; }
+
+  /* Filtri in un foglio che sale dal basso */
+  .barra { position:fixed; inset:auto 0 0; top:auto; z-index:50; background:var(--page); border-radius:28px 28px 0 0; box-shadow:0 -10px 40px #0003; padding:0 0 calc(16px + env(safe-area-inset-bottom)); max-height:82svh; overflow:auto; transform:translateY(105%); visibility:hidden; transition:transform .4s cubic-bezier(.2,.9,.25,1),visibility 0s .4s; }
+  .filtri .barra { transform:none; visibility:visible; transition:transform .4s cubic-bezier(.2,.9,.25,1); }
+  .barra .wrap { display:block; padding:0; width:auto; margin:0 20px; }
+  .testaF { display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:var(--page); padding:20px 0 8px; z-index:1; } .testaF b { font-size:24px; font-weight:700; letter-spacing:-.02em; }
+  .chiudiF { width:36px; height:36px; border-radius:50%; background:var(--soft); }
+  .etic { display:block; font-size:13px; font-weight:600; color:var(--ink2); text-transform:uppercase; letter-spacing:.04em; margin:16px 0 8px; }
+  .barra .chips { flex-wrap:wrap; overflow:visible; margin:0; padding:0; gap:8px; } .barra .chip { min-height:44px; padding:10px 16px; font-size:16px; }
+  .barra .seg { display:grid; grid-template-columns:repeat(3,1fr); } .barra .seg button { min-height:42px; font-size:16px; }
+  .fatto { display:block; width:100%; margin-top:22px; min-height:52px; font-size:17px; font-weight:600; }
+  .velino { display:block; position:fixed; inset:0; z-index:45; background:#05071a80; opacity:0; pointer-events:none; transition:opacity .3s; } .filtri .velino { opacity:1; pointer-events:auto; }
+  .filtri { overflow:hidden; }
+
+  /* Riassunto dei filtri sopra le mete */
+  .riassunto { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; background:var(--surface); border-radius:16px; padding:12px 16px; margin-bottom:22px; font-size:15px; text-align:left; min-height:48px; } .riassunto b { color:var(--blue); font-weight:600; }
+  .testa { gap:14px; } .testa .seg { width:100%; display:grid; grid-template-columns:1fr 1fr; } .testa .seg button { min-height:40px; }
+
+  /* Mete: una per riga, finestrino a sinistra */
+  .griglia { grid-template-columns:minmax(0,1fr); gap:10px; margin-top:22px; }
+  .meta,.grande { display:grid; grid-template-columns:96px minmax(0,1fr); grid-column:auto; align-items:center; border-radius:22px; flex-direction:initial; }
+  .meta .vano,.grande .vano { width:auto; padding:16px 0 4px 16px; background:none; align-self:start; }
+  .meta .oblo,.grande .oblo { width:72px; box-shadow:0 0 0 5px var(--surface),0 0 0 6px var(--line),0 3px 10px #0002; }
+  .meta .nome,.grande .nome { width:auto; padding:14px 16px 0 10px; align-self:center; } .meta .nome h3,.grande .nome h3 { font-size:21px; } .meta .nome .big,.grande .nome .big { font-size:27px; margin-top:4px; }
+  .meta .sotto,.grande .sotto { grid-column:1/-1; padding:12px 16px 16px; border-top:0; }
+  .meta:not(.grande) .tempo span { font-size:11px; }
+  .grande { box-shadow:inset 0 0 0 2px var(--dot); }
+  .nubi,.tendina { display:none; }
+
+  /* Calendario e mappa */
+  .box { border-radius:22px; } .box h3 { font-size:22px; }
+  .mappa { border-radius:22px; margin-top:22px; } .info { padding:20px; } .info .big { font-size:38px; } .info h3 { font-size:24px; }
+  .coppia { border-radius:22px; }
+  footer { padding:40px 0 24px; }
+
+  /* Carta d'imbarco come foglio, con maniglia */
+  .maniglia { display:block; position:absolute; top:8px; left:calc(50% - 20px); width:40px; height:5px; border-radius:3px; background:#ffffff8c; z-index:4; }
+  .pass { padding:30px 22px 22px; gap:18px; } .pass h3 { font-size:30px; } .codici .big { font-size:40px; } .tratte { margin-inline:-22px; padding-inline:22px; } .tratte b { font-size:21px; } .pie .big { font-size:42px; }
+}
+/* Telefono: niente animazioni legate allo scorrimento e cielo spostato dal browser, non ricalcolato */
+@media (pointer:coarse),(max-width:599px) {
+  .sorgi,.tendina { animation:none !important; }
+  #glCielo { translate:0 calc(var(--giu,0) * -14vh); } #glAereo { translate:calc(var(--giu,0) * 70vw) calc(var(--giu,0) * -38vh); }
+}
 @media (max-width:580px) { .meta { border-radius:24px; } .oblo { width:min(112px,62%); } .nome,.sotto { padding-inline:15px; } .nome h3 { font-size:20px; overflow-wrap:anywhere; } .nome .big { font-size:26px; } .meta:not(.grande) .tempo span { font-size:10px; } .calore { font-size:11px; gap:3px; } .calore > span { font-size:10px; } .calore > span.w { white-space:normal; } .coppia form { grid-template-columns:minmax(0,1fr); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .velo { opacity:0; } html { scroll-behavior:auto; } }
 </style>
@@ -141,7 +202,7 @@ dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-hei
 <header class="hero intro" id="hero">
   <canvas id="glCielo" aria-hidden="true"></canvas>
   <p class="saluto" id="saluto"></p>
-  <div class="parola big" aria-hidden="true"><span style="--i:0">A</span><span style="--i:1">l</span><span style="--i:2">t</span><span style="--i:3">r</span><span style="--i:4">o</span><span style="--i:5">v</span><span style="--i:6">e</span></div>
+  <div class="parola big" aria-hidden="true"><span style="--i:0">R</span><span style="--i:1">y</span><span style="--i:2">a</span><span style="--i:3">n</span><span class="f" style="--i:4">F</span><span style="--i:5">a</span><span style="--i:6">i</span><span style="--i:7">r</span></div>
   <canvas id="glAereo" aria-hidden="true"></canvas>
   <div class="wrap fondo">
     <div class="su"><h1 class="prezzo" id="titolo"></h1><p class="lead" id="sommario"></p><p class="fresco" id="fresco"></p>
@@ -151,26 +212,27 @@ dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-hei
   <div class="tuffo"></div><div class="velo"></div>
 </header>
 
-<nav class="barra" aria-label="Filtri"><div class="wrap"><div class="chips" id="chips"></div><div class="seg" id="aeroporti"></div></div></nav>
+<nav class="barra" id="barra" aria-label="Filtri"><div class="wrap"><div class="testaF"><b>Filtri</b><button class="chiudiF" id="chiudiF" aria-label="Chiudi i filtri">✕</button></div><p class="etic">Quando</p><div class="chips" id="chips"></div><p class="etic">Da dove</p><div class="seg" id="aeroporti"></div><button class="btn blu fatto" id="fatto"></button></div></nav>
+<div class="velino" id="velino"></div>
 <div class="wrap" id="avvisi"></div>
 
 <main>
-  <section class="wrap"><h2>Da Milano, ovunque.</h2><p class="lead" id="mappaTesto"></p>
+  <section class="wrap" id="rotte"><h2>Da Milano, ovunque.</h2><p class="lead" id="mappaTesto"></p>
     <div class="mappa sorgi"><div class="tela" id="tela"><canvas></canvas><svg role="group" aria-label="Mappa delle destinazioni"></svg></div><div class="info" id="info"></div></div>
   </section>
   <section class="wrap" id="mete">
-    <div class="testa"><div><h2>Scegli il tuo altrove.</h2><p class="lead">Dal finestrino vedi il cielo dell'ora in cui parti.</p></div><div class="seg" id="ordine"></div></div>
+    <button class="riassunto" id="riassunto"></button><div class="testa"><div><h2>Scegli dove scappare.</h2><p class="lead">Dal finestrino vedi il cielo dell'ora in cui parti.</p></div><div class="seg" id="ordine"></div></div>
     <div class="griglia" id="griglia"></div><button class="btn blu altre" id="altre" hidden></button>
   </section>
-  <section class="wrap"><h2>Il weekend, misurato.</h2><p class="lead">Passa sopra per i dettagli, tocca per aprire il volo.</p>
+  <section class="wrap" id="quando"><h2>Il weekend, misurato.</h2><p class="lead"><span class="solo-pc">Passa sopra per i dettagli, tocca</span><span class="solo-tel">Tocca un prezzo</span> per aprire il volo.</p>
     <div class="bento">
-      <div class="box largo sorgi"><h3 id="scTitolo"></h3><p>Ogni punto è un volo: più è a destra più tempo resti, più è in basso meno spendi.</p><svg id="scatter" role="group" aria-label="Ore a destinazione e prezzo"></svg></div>
+      <div class="box largo sorgi solo-pc"><h3 id="scTitolo"></h3><p>Ogni punto è un volo: più è a destra più tempo resti, più è in basso meno spendi.</p><svg id="scatter" role="group" aria-label="Ore a destinazione e prezzo"></svg></div>
       <div class="box largo sorgi"><h3>Quando conviene</h3><p>Prezzo più basso, in euro, per weekend e giorni di viaggio.</p><div class="calore" id="calore"></div></div>
       <div class="box sorgi"><h3>Mese per mese</h3><p>Quanti voli entro 40 € ho trovato. Tocca un mese per vederli.</p><div id="mesi"></div></div>
       <div class="box sorgi"><h3>Bergamo o Malpensa</h3><p>Da dove partono le offerte trovate.</p><div id="split"></div></div>
     </div>
   </section>
-  <section class="wrap"><h2>Vai con una, torna con l'altra.</h2><p class="lead">Hai visto un volo su Wizz Air o easyJet? Inseriscilo: lo abbiniamo ai ritorni e alle andate Ryanair entro 40 €.</p>
+  <section class="wrap" id="miste-s"><h2>Vai con una, torna con l'altra.</h2><p class="lead">Hai visto un volo su Wizz Air o easyJet? Inseriscilo: lo abbiniamo ai ritorni e alle andate Ryanair entro 40 €.</p>
     <div class="coppia sorgi">
       <form id="form">
         <label>Tratta<select name="verso"><option value="andata">Andata</option><option value="ritorno">Ritorno</option></select></label>
@@ -188,6 +250,12 @@ dialog { border:0; padding:0; margin:auto; width:min(880px,100% - 24px); max-hei
   </section>
 </main>
 <footer class="wrap" id="piede"></footer>
+<nav class="tabbar" id="tabbar" aria-label="Sezioni">
+  <button data-vai="mete"><svg viewBox="0 0 24 24"><path d="M3 12.5 21 4l-4.5 16-5-6.2z"/><path d="m11.5 13.8 9.5-9.8"/></svg>Mete</button>
+  <button data-vai="quando"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Quando</button>
+  <button data-vai="rotte"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>Mappa</button>
+  <button data-vai="filtri" id="tabFiltri"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Filtri</button>
+</nav>
 <dialog id="foglio" aria-label="Dettagli del volo"></dialog>
 <div id="tip" hidden></div>
 
@@ -236,7 +304,7 @@ const tutte = [...D.offerte].sort(economico), migliore = tutte[0];
   const h = new Date().getHours();
   $('saluto').textContent = `${h < 5 || h >= 18 ? 'Buonasera' : h < 13 ? 'Buongiorno' : 'Buon pomeriggio'}. Ti diamo il benvenuto a bordo.`;
   if (!migliore) { $('titolo').textContent = 'Nessun volo, per ora.'; $('sommario').textContent = 'Nessuna offerta entro il budget nei prossimi mesi.'; $('sorpresa').hidden = true; return; }
-  $('titolo').innerHTML = `<span class="sr">Altrove. </span>Il weekend parte da <span id="conta">${eur(migliore.totale)}</span>`;
+  $('titolo').innerHTML = `<span class="sr">RyanFair. </span>Il weekend parte da <span id="conta">${eur(migliore.totale)}</span>`;
   $('sommario').textContent = `${D.offerte.length} voli per ${gruppi(D.offerte).size} città. Andata e ritorno, nei tuoi orari, mai sopra i ${D.budget} €.`;
   $('fresco').textContent = `Prezzi letti ${quandoLetto(D.aggiornato)}`;
   const presto = [...D.offerte].sort((a, b) => a.andata.partenza.localeCompare(b.andata.partenza) || economico(a, b))[0];
@@ -249,7 +317,10 @@ const tutte = [...D.offerte].sort(economico), migliore = tutte[0];
   }
 })();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-if (!location.hash) scrollTo(0, 0);
+// Al refresh si riparte sempre dall'intro, anche se l'indirizzo finisce con #mete
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+scrollTo(0, 0); addEventListener('load', () => scrollTo(0, 0), { once: true });
+document.querySelector('a[href="#mete"]').addEventListener('click', (e) => { e.preventDefault(); $('mete').scrollIntoView({ behavior: FERMO ? 'auto' : 'smooth' }); });
 function decolla() { $('hero').classList.add('via'); setTimeout(() => $('hero').classList.remove('intro'), 5300); dispatchEvent(new Event('decollo')); }
 $('hero').addEventListener('pointerdown', () => $('hero').classList.remove('intro'));
 addEventListener('scroll', () => { const p = Math.min(1, scrollY / innerHeight); if (p < 1 || scrollY < innerHeight * 1.5) { $('hero').style.setProperty('--tuffo', Math.max(0, (p - .45) / .5).toFixed(3)); $('hero').style.setProperty('--giu', p.toFixed(3)); } }, { passive: true });
@@ -348,22 +419,41 @@ $('mesi').onclick = (e) => { const b = e.target.closest('[data-vai]'); if (b) { 
 let tutteLeMete = false;
 function disegna() {
   visibili = D.offerte.filter((o) => nelPeriodo(o) && (!F.da || o.da === F.da)); tutteLeMete = false; disegnaChips();
+  const periodo = F.w ? nomeW(F.w) : F.m ? nomeM(F.m) : 'Tutti i mesi', da = F.da ? 'da ' + CASA[F.da] : 'Bergamo e Malpensa';
+  $('riassunto').innerHTML = `<span>${periodo} · ${da}</span><b>Cambia</b>`; $('fatto').textContent = visibili.length ? `Mostra ${visibili.length === 1 ? '1 volo' : visibili.length + ' voli'}` : 'Nessun volo'; $('tabFiltri').classList.toggle('attivo', !!(F.m || F.da));
   const n = gruppi(visibili).size;
   $('mappaTesto').textContent = `${visibili.length === 1 ? 'Un volo' : `${visibili.length} voli`}, ${n === 1 ? 'una città' : `${n} città`}. Tocca una destinazione per seguirne la rotta.`;
   disegnaMappa(); disegnaMete(); disegnaScatter(); disegnaGriglie();
 }
+
+/* ---- Telefono: barra in basso e filtri in un foglio ---- */
+const filtri = (si) => { document.body.classList.toggle('filtri', si); if (si) $('barra').scrollTop = 0; };
+$('tabbar').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.vai === 'filtri') return filtri(true); $(b.dataset.vai).scrollIntoView({ behavior: FERMO ? 'auto' : 'smooth' }); };
+$('riassunto').onclick = () => filtri(true);
+for (const x of ['velino', 'chiudiF']) $(x).onclick = () => filtri(false);
+$('fatto').onclick = () => { filtri(false); $('mete').scrollIntoView({ behavior: FERMO ? 'auto' : 'smooth' }); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') filtri(false); });
+addEventListener('scroll', () => document.body.classList.toggle('dentro', scrollY > innerHeight * .7), { passive: true });
+const segna = new IntersectionObserver((v) => v.forEach((e) => { if (e.isIntersecting) $('tabbar').querySelectorAll('[data-vai]').forEach((b) => b.toggleAttribute('aria-current', b.dataset.vai === e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+['mete', 'quando', 'rotte'].forEach((id) => segna.observe($(id)));
 
 /* ---- Carta d'imbarco ---- */
 const foglio = $('foglio');
 function apri(id) {
   const o = perId.get(id); if (!o) return;
   const l = D.offerte.filter((x) => x.a === o.a).sort((a, b) => a.andata.partenza.localeCompare(b.andata.partenza) || a.totale - b.totale), st = D.storico[id] || [], pos = foglio.querySelector('.elenco')?.scrollTop || 0;
-  foglio.innerHTML = `<button class="chiudi" aria-label="Chiudi">✕</button><div class="foglio"><div class="pass" style="${cielo(o.andata.partenza)}"><div><p>${esc(o.paese)}</p><h3>${esc(o.citta)}</h3></div><div class="codici"><span class="big">${o.da}</span><svg viewBox="0 0 160 46" aria-hidden="true"><path id="pr" d="M4 40Q80-18 156 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 5"/><path d="M13 0 3-3-3-12h-3l3 9-8 1-3-4h-2l2 6-2 6h2l3-4 8 1-3 9h3l6-9z" fill="#fff" ${FERMO ? 'transform="translate(80 11)"' : ''}>${FERMO ? '' : '<animateMotion dur="3s" repeatCount="indefinite" rotate="auto" path="M4 40Q80-18 156 40"/>'}</path></svg><span class="big">${o.a}</span></div>
+  foglio.innerHTML = `<i class="maniglia" aria-hidden="true"></i><button class="chiudi" aria-label="Chiudi">✕</button><div class="foglio"><div class="pass" style="${cielo(o.andata.partenza)}"><div><p>${esc(o.paese)}</p><h3>${esc(o.citta)}</h3></div><div class="codici"><span class="big">${o.da}</span><svg viewBox="0 0 160 46" aria-hidden="true"><path id="pr" d="M4 40Q80-18 156 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 5"/><path d="M13 0 3-3-3-12h-3l3 9-8 1-3-4h-2l2 6-2 6h2l3-4 8 1-3 9h3l6-9z" fill="#fff" ${FERMO ? 'transform="translate(80 11)"' : ''}>${FERMO ? '' : '<animateMotion dur="3s" repeatCount="indefinite" rotate="auto" path="M4 40Q80-18 156 40"/>'}</path></svg><span class="big">${o.a}</span></div>
     <div class="tratte">${[['Andata', o.andata], ['Ritorno', o.ritorno]].map(([n, t]) => `<div><small>${n}, ${G(t.partenza)}</small><b>${ora(t.partenza)} → ${ora(t.arrivo)}</b><span>${t.da} ${t.a}, volo ${esc(t.volo)}</span><span>${eur(t.prezzo)}</span></div>`).join('')}</div>
     <div class="pie"><span class="big">${eur(o.totale)}</span><p>${o.ore} ore a destinazione<br>${st.length > 1 ? `minimo visto ${eur(Math.min(...st.map((x) => x.prezzo)))}` : '1 adulto, borsa piccola'}${o.visto ? `<br>visto ${quandoLetto(o.visto)}` : ''}</p></div></div>
     <div class="date"><h3>${l.length === 1 ? 'Unica data' : `${l.length} date per ${esc(corta(o.citta))}`}</h3><div class="elenco">${l.map((x) => `<button class="data" data-apri="${x.id}" aria-pressed="${x === o}"><span>${G(x.andata.partenza)} → ${G(x.ritorno.partenza)}<small>da ${CASA[x.da]}, ${x.ore} ore</small></span><b>${eur(x.totale)}</b></button>`).join('')}</div><button class="btn blu" data-copia>Copia i dettagli</button></div></div>`;
   foglio.querySelector('.elenco').scrollTop = pos; foglio.dataset.id = id;
   if (!foglio.open) foglio.showModal(); else foglio.querySelector('.data[aria-pressed=true]').focus({ preventScroll: true });
+}
+{ // sul telefono la carta si chiude anche trascinandola in giù
+  let y0 = null, dy = 0;
+  foglio.addEventListener('touchstart', (e) => { y0 = foglio.scrollTop <= 0 && innerWidth <= 700 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  foglio.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); foglio.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive: true });
+  foglio.addEventListener('touchend', () => { if (y0 === null) return; foglio.style.transition = 'transform .25s'; if (dy > 110) { foglio.style.transform = 'translateY(100%)'; setTimeout(() => { foglio.close(); foglio.style.transform = foglio.style.transition = ''; }, 230); } else { foglio.style.transform = ''; setTimeout(() => { foglio.style.transition = ''; }, 260); } y0 = null; });
 }
 foglio.addEventListener('click', async (e) => {
   if (e.target === foglio || e.target.closest('.chiudi')) return foglio.close();
@@ -458,7 +548,7 @@ function creaScena() {
   A.bindTexture(A.TEXTURE_2D, A.createTexture()); A.texImage2D(A.TEXTURE_2D, 0, A.RGBA, 256, 256, 0, A.RGBA, A.UNSIGNED_BYTE, px); A.texParameteri(A.TEXTURE_2D, A.TEXTURE_MIN_FILTER, A.LINEAR); A.texParameteri(A.TEXTURE_2D, A.TEXTURE_MAG_FILTER, A.LINEAR);
 
   /* Modello dell'aereo, costruito per sezioni. Muso verso -z. */
-  const P = [], C = [], I = [], BIANCO = [.93, .92, .95], ALI = [.72, .73, .8], CORALLO = [1, .36, .2], SCRITTA = { z0: -1.02, z1: .62, y0: .052, y1: .158 }, BUIO = [.05, .05, .09];
+  const P = [], C = [], I = [], BIANCO = [.93, .92, .95], ALI = [.72, .73, .8], CORALLO = [1, .36, .2], SCRITTA = { z0: -1.02, z1: -.17, y0: .052, y1: .158 }, BUIO = [.05, .05, .09];
   const anelli = (righe, chiuso) => { const n = righe[0].length, b = P.length / 3 - righe.length * n; for (let i = 0; i < righe.length - 1; i++) for (let j = 0; j < (chiuso ? n : n - 1); j++) { const a = b + i * n + j, c = b + i * n + (j + 1) % n; I.push(a, c, a + n, c, c + n, a + n); } };
   const tornio = (prof, col, ox = 0, oy = 0, seg = 36) => { const r = prof.map(([z, q, y = 0]) => Array.from({ length: seg }, (_, i) => { const t = i / seg * 6.28319; return [ox + Math.cos(t) * q, oy + y + Math.sin(t) * q, z]; })); r.flat().forEach((v) => { P.push(...v); C.push(...col); }); anelli(r, true); };
   const spessore = (c) => 5 * (.2969 * Math.sqrt(c) - .126 * c - .3516 * c * c + .2843 * c ** 3 - .1036 * c ** 4), corde = [1, .75, .5, .3, .15, .06, .015, 0];
@@ -474,10 +564,10 @@ function creaScena() {
   }
   ala([[0, .1, .98, .62, .09, X], [0, .3, 1.18, .46, .085, X], [0, .72, 1.52, .25, .08, X]], CORALLO);
   { // la scritta, disegnata una volta su una tela e incollata sulla fusoliera
-    const t = document.createElement('canvas'), x = t.getContext('2d'); t.width = 2048; t.height = 128;
+    const t = document.createElement('canvas'), x = t.getContext('2d'); t.width = 1024; t.height = 128;
     x.font = '700 104px -apple-system,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#000';
-    const testo = 'Beccati questa, Ryan', larga = x.measureText(testo).width, sp = Math.min(1, 2000 / larga);
-    x.setTransform(sp, 0, 0, 1, (2048 - larga * sp) / 2, 0); x.fillText(testo, 0, 70);
+    const testo = 'RyanFair', larga = x.measureText(testo).width, sp = Math.min(1, 1000 / larga);
+    x.setTransform(sp, 0, 0, 1, (1024 - larga * sp) / 2, 0); x.fillText(testo, 0, 70);
     B.bindTexture(B.TEXTURE_2D, B.createTexture()); B.texImage2D(B.TEXTURE_2D, 0, B.RGBA, B.RGBA, B.UNSIGNED_BYTE, t);
     B.texParameteri(B.TEXTURE_2D, B.TEXTURE_MIN_FILTER, B.LINEAR); B.texParameteri(B.TEXTURE_2D, B.TEXTURE_MAG_FILTER, B.LINEAR); B.texParameteri(B.TEXTURE_2D, B.TEXTURE_WRAP_S, B.CLAMP_TO_EDGE); B.texParameteri(B.TEXTURE_2D, B.TEXTURE_WRAP_T, B.CLAMP_TO_EDGE);
   }
@@ -501,13 +591,13 @@ function creaScena() {
   const lega = (p, n, b, k) => { const l = B.getAttribLocation(p, n); B.bindBuffer(B.ARRAY_BUFFER, b); B.enableVertexAttribArray(l); B.vertexAttribPointer(l, k, B.FLOAT, false, 0, 0); };
   const posa = ([x, y, z], yaw, bec, rol) => { const a = -yaw, c = Math.cos(a), s = Math.sin(a), d = Math.cos(bec), e = Math.sin(bec), f = Math.cos(rol), g = Math.sin(rol); return new Float32Array([c * f + s * e * g, d * g, -s * f + c * e * g, 0, -c * g + s * e * f, d * f, s * g + c * e * f, 0, s * d, -e, c * d, 0, x, y, z, 1]); };
 
-  let w = 1, h = 1, q = TEL ? .55 : .32, adesso = 0, fermo = false, primaDi = 0, qPrima = 1, t0 = 0, corsa = 0, pronta = 0, calmi = 0, attesa = 0, prec = 0, vivo = true, giri = 0, somma = 0; const avvio = [], mouse = [0, 0], mira = [0, 0];
-  const misura = () => { w = hero.clientWidth; h = hero.clientHeight; const lim = Math.min(1, Math.max(Math.sqrt(70000 / (w * h)), Math.min(q, Math.sqrt(330000 * (q / .55) ** 2 / (w * h))))); cA.width = Math.max(2, w * lim); cA.height = Math.max(2, h * lim); const d = Math.min(devicePixelRatio || 1, 2); cB.width = w * d; cB.height = h * d; };
+  let w = 1, h = 1, q = TEL ? .55 : .32, adesso = 0, ridisegna = true, fermo = false, primaDi = 0, qPrima = 1, t0 = 0, corsa = 0, pronta = 0, calmi = 0, attesa = 0, prec = 0, vivo = true, giri = 0, somma = 0; const avvio = [], mouse = [0, 0], mira = [0, 0];
+  const misura = () => { ridisegna = true; w = hero.clientWidth; h = hero.clientHeight; const lim = Math.min(1, Math.max(Math.sqrt(70000 / (w * h)), Math.min(q, Math.sqrt(330000 * (q / .55) ** 2 / (w * h))))); cA.width = Math.max(2, w * lim); cA.height = Math.max(2, h * lim); const d = Math.min(devicePixelRatio || 1, 2); cB.width = w * d; cB.height = h * d; };
   const lento = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 2.3, freno = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3.4, mix = (a, b, k) => a + (b - a) * k, dolce = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   function quadro(t) {
-    adesso = t; const sc = Math.min(1.2, scrollY / h), as = w / h, ALTO = as < .7, k = lento((t - .3) / 4.3), su = lento(t / 3.6);
+    adesso = t; const sc = TEL ? 0 : Math.min(1.2, scrollY / h), as = w / h, ALTO = as < .7, k = lento((t - .3) / 4.3), su = lento(t / 3.6);
     for (let i = 0; i < 2; i++) mouse[i] += (mira[i] - mouse[i]) * .05;
-    { A.viewport(0, 0, cA.width, cA.height); A.uniform2f(pc.u.R, cA.width, cA.height); A.uniform2f(pc.u.M, mouse[0], mouse[1]); A.uniform1f(pc.u.Y, mix(-.55, 1.28, su) - sc * 1.75); A.uniform1f(pc.u.W, corsa); A.drawArrays(A.TRIANGLES, 0, 3); }
+    if (!TEL || t < 5.8 || ridisegna) { ridisegna = false; A.viewport(0, 0, cA.width, cA.height); A.uniform2f(pc.u.R, cA.width, cA.height); A.uniform2f(pc.u.M, mouse[0], mouse[1]); A.uniform1f(pc.u.Y, mix(-.55, 1.28, su) - sc * 1.75); A.uniform1f(pc.u.W, corsa); A.drawArrays(A.TRIANGLES, 0, 3); }
     const z = -Math.max(4.5, (ALTO ? 3.35 : 4.1) / (2 * TAN * as)), fin = [as > 1.1 ? .40 * as * TAN * -z : ALTO ? .22 : .1, as > 1.1 ? -.02 * -z : ALTO ? .25 * TAN * -z : -.03 * -z, z], a = [-4.4, 1.5, 1.1], b = [-.9, .1, -1.15];
     const pos = [0, 1, 2].map((i) => (1 - k) ** 2 * a[i] + 2 * k * (1 - k) * b[i] + k * k * fin[i]);
     const calma = freno((t - 3.6) / 2); pos[1] += Math.sin(t * .9) * .045 * calma + sc * 1.6; pos[0] += sc * 4 + mouse[0] * .12 * calma; pos[2] -= sc * 3;
